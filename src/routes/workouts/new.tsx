@@ -859,51 +859,9 @@ function LogWorkoutPage() {
                     <span className="chip py-0 px-2 text-[8px] bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-600 dark:text-white/50">
                       EX #{exIdx + 1}
                     </span>
-                    <select
-                      aria-label={`Change exercise ${exIdx + 1}`}
-                      value={ex.exerciseId}
-                      onChange={(e) => {
-                        const nextId = e.target.value
-                        if (
-                          addedExercises.some(
-                            (item, idx) => idx !== exIdx && item.exerciseId === nextId,
-                          )
-                        ) {
-                          setError('That exercise is already included in this workout.')
-                          return
-                        }
-                        const found = exercisesList.find((item) => item.id === nextId)
-                        if (!found) return
-                        setError('')
-                        const updated = [...addedExercises]
-                        updated[exIdx] = {
-                          ...updated[exIdx],
-                          exerciseId: found.id,
-                          name: found.name,
-                          category: found.category,
-                          defaultUnit: found.defaultUnit || 'kg',
-                        }
-                        setAddedExercises(updated)
-                      }}
-                      className="headline-md font-bold text-slate-900 dark:text-white text-sm sm:text-base m-0 bg-transparent border border-transparent hover:border-slate-200 dark:hover:border-white/10 rounded px-1.5 py-0.5 cursor-pointer focus:outline-none focus:border-[var(--primary-container)]"
-                    >
-                      {exercisesList.map((optionEx) => {
-                        const usedElsewhere = addedExercises.some(
-                          (item, idx) => idx !== exIdx && item.exerciseId === optionEx.id,
-                        )
-                        return (
-                          <option
-                            key={optionEx.id}
-                            value={optionEx.id}
-                            disabled={usedElsewhere}
-                            className="bg-white dark:bg-[#111622] text-slate-900 dark:text-white"
-                          >
-                            {optionEx.name}
-                            {usedElsewhere ? ' (Already added)' : ''}
-                          </option>
-                        )
-                      })}
-                    </select>
+                    <h3 className="headline-md font-bold text-slate-900 dark:text-white text-sm sm:text-base m-0">
+                      {ex.name}
+                    </h3>
                     <span className="chip chip-cyan py-0.5 px-2 text-[8px]">{ex.category}</span>
                   </div>
 

@@ -2,6 +2,8 @@ import { useUser } from '@clerk/tanstack-start'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
 import ConfirmDialog from '../../components/ConfirmDialog'
+import WorkoutExercisesManager from '../../components/WorkoutExercisesManager'
+import type { PersistWorkoutExercisePayload } from '../../components/WorkoutExercisesManager.types'
 import {
   deleteWorkoutSession,
   getCurrentUserProfile,
@@ -112,6 +114,36 @@ function WorkoutSessionDetailPage() {
       setTimeout(() => setSuccessMsg(''), 3000)
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to update workout session.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleSaveExercises = async (nextExercises: PersistWorkoutExercisePayload[]) => {
+    if (!session) return
+
+    setSaving(true)
+    setErrorMsg('')
+    setSuccessMsg('')
+
+    try {
+      await updateWorkoutSession({
+        data: {
+          sessionId: session.id,
+          title: session.title,
+          sessionDate: session.sessionDate,
+          durationMinutes: session.durationMinutes ?? undefined,
+          location: session.location || undefined,
+          notes: session.notes || undefined,
+          exercises: nextExercises,
+        },
+      })
+
+      await loadSession()
+      setSuccessMsg('Exercises and sets updated.')
+      setTimeout(() => setSuccessMsg(''), 3000)
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to update exercises and sets.')
     } finally {
       setSaving(false)
     }
@@ -340,68 +372,11 @@ function WorkoutSessionDetailPage() {
           </div>
         )}
 
-        {session.exercises.map((exercise, exerciseIndex) => (
-          <div
-            key={exercise.id}
-            className="p-4 rounded-md border border-slate-200 dark:border-white/5 bg-slate-50 dark:bg-white/[0.02]"
-          >
-            <div className="flex justify-between gap-3 border-b border-slate-200 dark:border-white/5 pb-2">
-              <h2 className="headline-md text-slate-900 dark:text-white font-bold text-base m-0">
-                #{exerciseIndex + 1} {exercise.name}
-              </h2>
-              <span className="chip chip-cyan py-0.5 px-2 text-[10px]">{exercise.category}</span>
-            </div>
-            {exercise.notes && (
-              <p className="body-md text-xs text-[var(--on-surface-variant)] mt-3 italic">
-                {exercise.notes}
-              </p>
-            )}
-            <div className="overflow-x-auto mt-4">
-              <table className="w-full text-left border-collapse text-xs min-w-[560px]">
-                <thead>
-                  <tr className="border-b border-slate-200 dark:border-white/5 text-[var(--on-surface-variant)]">
-                    <th className="py-2">Set</th>
-                    <th className="py-2">Reps</th>
-                    <th className="py-2">Weight</th>
-                    <th className="py-2">Duration</th>
-                    <th className="py-2">Distance</th>
-                    <th className="py-2">Rest</th>
-                    <th className="py-2">Intensity</th>
-                    <th className="py-2">Notes</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {exercise.sets.map((set) => (
-                    <tr key={set.id} className="border-b border-slate-100 dark:border-white/[0.02]">
-                      <td className="py-2 font-bold text-slate-900 dark:text-white">
-                        #{set.setNumber}
-                      </td>
-                      <td className="py-2 text-[var(--on-surface)]">{set.reps ?? '--'}</td>
-                      <td className="py-2 text-[var(--on-surface)]">
-                        {set.weight ? `${set.weight} ${exercise.defaultUnit || 'kg'}` : '--'}
-                      </td>
-                      <td className="py-2 text-[var(--on-surface)]">
-                        {set.durationSeconds ? `${set.durationSeconds}s` : '--'}
-                      </td>
-                      <td className="py-2 text-[var(--on-surface)]">
-                        {set.distance ? `${set.distance} ${exercise.defaultUnit || 'km'}` : '--'}
-                      </td>
-                      <td className="py-2 text-slate-500 dark:text-white/50">
-                        {set.restSeconds ? `${set.restSeconds}s` : '--'}
-                      </td>
-                      <td className="py-2 text-slate-700 dark:text-white/70">
-                        {set.intensity || '--'}
-                      </td>
-                      <td className="py-2 text-slate-500 dark:text-white/50 italic">
-                        {set.notes || '--'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        ))}
+        <WorkoutExercisesManager
+          session={session}
+          saving={saving}
+          onSaveExercises={handleSaveExercises}
+        />
       </div>
 
       <ConfirmDialog

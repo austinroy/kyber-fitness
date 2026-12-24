@@ -2,10 +2,13 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useUser } from '@clerk/tanstack-start'
 import { useEffect, useState } from 'react'
 import ConfirmDialog from '../../components/ConfirmDialog'
+import WorkoutExercisesManager from '../../components/WorkoutExercisesManager'
+import type { PersistWorkoutExercisePayload } from '../../components/WorkoutExercisesManager.types'
 import {
   deleteWorkoutSession,
   getWorkoutSessionsHistory,
   getCurrentUserProfile,
+  updateWorkoutSession,
 } from '../../lib/actions'
 import type { WorkoutSessionRecord } from '../../types/domain'
 
@@ -21,10 +24,47 @@ function WorkoutsPage() {
   const [sessions, setSessions] = useState<WorkoutSessionRecord[]>([])
   const [selectedSession, setSelectedSession] = useState<WorkoutSessionRecord | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [savingExercises, setSavingExercises] = useState(false)
   const [pendingDeleteSession, setPendingDeleteSession] = useState<WorkoutSessionRecord | null>(
     null,
   )
   const [errorMsg, setErrorMsg] = useState('')
+  const [successMsg, setSuccessMsg] = useState('')
+
+  const handleSaveSelectedSessionExercises = async (
+    nextExercises: PersistWorkoutExercisePayload[],
+  ) => {
+    if (!selectedSession) return
+
+    setSavingExercises(true)
+    setErrorMsg('')
+    setSuccessMsg('')
+    try {
+      await updateWorkoutSession({
+        data: {
+          sessionId: selectedSession.id,
+          title: selectedSession.title,
+          sessionDate: selectedSession.sessionDate,
+          durationMinutes: selectedSession.durationMinutes ?? undefined,
+          location: selectedSession.location || undefined,
+          notes: selectedSession.notes || undefined,
+          exercises: nextExercises,
+        },
+      })
+      const refreshed = await getWorkoutSessionsHistory()
+      const nextSessions = refreshed || []
+      setSessions(nextSessions)
+      const updatedSelected =
+        nextSessions.find((item) => item.id === selectedSession.id) || nextSessions[0] || null
+      setSelectedSession(updatedSelected)
+      setSuccessMsg('Exercises and sets updated.')
+      setTimeout(() => setSuccessMsg(''), 3000)
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to update exercises and sets.')
+    } finally {
+      setSavingExercises(false)
+    }
+  }
 
   const handleRequestDeleteSession = (session: WorkoutSessionRecord, event?: React.MouseEvent) => {
     if (event) {
@@ -117,6 +157,16 @@ function WorkoutsPage() {
           Log a Workout
         </Link>
       </div>
+
+      {successMsg && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-3 text-xs rounded bg-green-950/40 border border-green-900 text-green-300"
+        >
+          {successMsg}
+        </div>
+      )}
 
       {errorMsg && (
         <div
@@ -290,111 +340,19 @@ function WorkoutsPage() {
                 )}
 
                 {/* Exercises & Sets details list */}
-                <div className="space-y-6">
+                <div className="space-y-4">
                   <h3 className="label-md text-lime-700 dark:text-[#D4FF00] text-xs flex items-center gap-2">
-                    <span className="material-symbols-outlined text-sm">toc</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm">
+                      toc
+                    </span>
                     Volume & Set Details
                   </h3>
 
-                  {selectedSession.exercises.map((ex, idx) => (
-                    <div
-                      key={ex.id}
-                      className="p-3 sm:p-4 rounded-md border border-slate-200 dark:border-white/5 bg-[var(--surface-container-low)] space-y-4"
-                    >
-                      {/* Exercise Name and category */}
-                      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 border-b border-slate-200 dark:border-white/5 pb-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="label-md text-xs text-slate-500 dark:text-zinc-400">
-                            #{idx + 1}
-                          </span>
-                          <h4 className="headline-md text-slate-900 dark:text-white font-bold text-base m-0 break-words">
-                            {ex.name}
-                          </h4>
-                        </div>
-                        <span className="chip chip-cyan py-0.5 px-2 text-[10px]">
-                          {ex.category}
-                        </span>
-                      </div>
-
-                      {/* Exercise Notes */}
-                      {ex.notes && (
-                        <p className="body-md text-xs text-[var(--on-surface-variant)] m-0 italic">
-                          Note: {ex.notes}
-                        </p>
-                      )}
-
-                      {/* Sets table */}
-                      <div className="overflow-x-auto -mx-3 sm:mx-0 px-3 sm:px-0">
-                        <table className="w-full min-w-[560px] text-left border-collapse text-xs">
-                          <thead>
-                            <tr className="border-b border-slate-200 dark:border-white/5 text-[var(--on-surface-variant)]">
-                              <th className="py-2 font-semibold">Set</th>
-                              {ex.category === 'cardio' ? (
-                                <>
-                                  <th className="py-2 font-semibold">Duration</th>
-                                  <th className="py-2 font-semibold">Distance</th>
-                                </>
-                              ) : (
-                                <>
-                                  <th className="py-2 font-semibold">Reps</th>
-                                  <th className="py-2 font-semibold">Weight</th>
-                                </>
-                              )}
-                              <th className="py-2 font-semibold">Rest</th>
-                              <th className="py-2 font-semibold">Intensity</th>
-                              <th className="py-2 font-semibold">Notes</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {ex.sets.map((set) => (
-                              <tr
-                                key={set.id}
-                                className="border-b border-slate-100 dark:border-white/[0.02] hover:bg-slate-50/70 dark:hover:bg-white/[0.01]"
-                              >
-                                <td className="py-2 font-bold text-slate-900 dark:text-white">
-                                  #{set.setNumber}
-                                </td>
-                                {ex.category === 'cardio' ? (
-                                  <>
-                                    <td className="py-2 text-[var(--on-surface)]">
-                                      {set.durationSeconds
-                                        ? `${Math.floor(set.durationSeconds / 60)}m ${set.durationSeconds % 60}s`
-                                        : '--'}
-                                    </td>
-                                    <td className="py-2 text-[var(--on-surface)]">
-                                      {set.distance
-                                        ? `${set.distance} ${ex.defaultUnit || 'km'}`
-                                        : '--'}
-                                    </td>
-                                  </>
-                                ) : (
-                                  <>
-                                    <td className="py-2 text-[var(--on-surface)]">
-                                      {set.reps ?? '--'}
-                                    </td>
-                                    <td className="py-2 text-[var(--on-surface)]">
-                                      {set.weight
-                                        ? `${set.weight} ${ex.defaultUnit || 'kg'}`
-                                        : '--'}
-                                    </td>
-                                  </>
-                                )}
-                                <td className="py-2 text-slate-500 dark:text-white/50">
-                                  {set.restSeconds ? `${set.restSeconds}s` : '--'}
-                                </td>
-                                <td className="py-2 text-slate-700 dark:text-white/70">
-                                  {set.intensity || '--'}
-                                </td>
-                                <td className="py-2 text-slate-500 dark:text-white/50 italic max-w-[180px] whitespace-normal">
-                                  {set.notes || '--'}
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  ))}
+                  <WorkoutExercisesManager
+                    session={selectedSession}
+                    saving={savingExercises}
+                    onSaveExercises={handleSaveSelectedSessionExercises}
+                  />
                 </div>
               </div>
             ) : (
