@@ -4,3 +4,13 @@ allowBuilds:
   'esbuild': true
   'lightningcss': true
   'sharp': true
+
+overrides:
+  '@clerk/clerk-react': '>=5.61.6'
+  'cross-spawn': '^7.1.1'
+  'glob': '>=14.0.6'
+  'h3': '>=1.15.9'
+  'minimatch': '>=11.0.10'
+  'postcss-selector-parser': '>=6.1.6'
+  'shell-quote': '>=1.8.4'
+  'tar': '>=8.0.2'
