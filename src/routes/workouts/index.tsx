@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useUser } from '@clerk/tanstack-start'
 import { useEffect, useState } from 'react'
+import ConfirmDialog from '../../components/ConfirmDialog'
 import {
   deleteWorkoutSession,
   getWorkoutSessionsHistory,
@@ -20,15 +21,21 @@ function WorkoutsPage() {
   const [sessions, setSessions] = useState<WorkoutSessionRecord[]>([])
   const [selectedSession, setSelectedSession] = useState<WorkoutSessionRecord | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [pendingDeleteSession, setPendingDeleteSession] = useState<WorkoutSessionRecord | null>(
+    null,
+  )
   const [errorMsg, setErrorMsg] = useState('')
 
-  const handleDeleteSession = async (sessionId: string, event?: React.MouseEvent) => {
+  const handleRequestDeleteSession = (session: WorkoutSessionRecord, event?: React.MouseEvent) => {
     if (event) {
       event.stopPropagation()
     }
-    if (!window.confirm('Are you sure you want to delete this workout session?')) {
-      return
-    }
+    setPendingDeleteSession(session)
+  }
+
+  const handleConfirmDeleteSession = async () => {
+    if (!pendingDeleteSession) return
+    const sessionId = pendingDeleteSession.id
 
     setDeletingId(sessionId)
     setErrorMsg('')
@@ -41,6 +48,7 @@ function WorkoutsPage() {
         )
         return next
       })
+      setPendingDeleteSession(null)
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to delete workout session.')
     } finally {
@@ -198,7 +206,7 @@ function WorkoutsPage() {
                     <button
                       type="button"
                       disabled={deletingId === sess.id}
-                      onClick={(event) => handleDeleteSession(sess.id, event)}
+                      onClick={(event) => handleRequestDeleteSession(sess, event)}
                       className="btn btn-danger justify-center text-[10px] py-1.5 px-2.5"
                     >
                       {deletingId === sess.id ? '...' : 'Delete'}
@@ -259,7 +267,7 @@ function WorkoutsPage() {
                       <button
                         type="button"
                         disabled={deletingId === selectedSession.id}
-                        onClick={() => handleDeleteSession(selectedSession.id)}
+                        onClick={() => handleRequestDeleteSession(selectedSession)}
                         className="btn btn-danger text-xs py-1 px-3"
                       >
                         <span className="material-symbols-outlined text-xs mr-1">delete</span>
@@ -402,6 +410,20 @@ function WorkoutsPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteSession)}
+        title="Delete Workout Session"
+        description={
+          pendingDeleteSession
+            ? `Are you sure you want to delete "${pendingDeleteSession.title}"? This action cannot be undone.`
+            : ''
+        }
+        confirmLabel="Delete Workout"
+        loading={Boolean(deletingId)}
+        onConfirm={handleConfirmDeleteSession}
+        onCancel={() => setPendingDeleteSession(null)}
+      />
     </div>
   )
 }

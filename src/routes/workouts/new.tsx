@@ -14,6 +14,7 @@ import {
   getAssignedWorkoutProgramDetails,
 } from '../../lib/actions'
 import DatePicker from '../../components/DatePicker'
+import ConfirmDialog from '../../components/ConfirmDialog'
 import type {
   AssignedWorkoutProgramDetails,
   ExerciseRecord,
@@ -72,6 +73,8 @@ function LogWorkoutPage() {
   const [customUnit, setCustomUnit] = useState('kg')
   const [customModalError, setCustomModalError] = useState('')
   const [customSaving, setCustomSaving] = useState(false)
+  const [pendingDeleteExercise, setPendingDeleteExercise] = useState<ExerciseRecord | null>(null)
+  const [deletingExercise, setDeletingExercise] = useState(false)
 
   // Search states
   const [searchQuery, setSearchQuery] = useState('')
@@ -258,10 +261,16 @@ function LogWorkoutPage() {
     setShowCustomModal(true)
   }
 
-  const handleDeleteCustomExercise = async (ex: ExerciseRecord, e: React.MouseEvent) => {
+  const handleRequestDeleteCustomExercise = (ex: ExerciseRecord, e: React.MouseEvent) => {
     e.stopPropagation()
-    if (!window.confirm(`Delete custom exercise "${ex.name}"?`)) return
+    setPendingDeleteExercise(ex)
+  }
 
+  const handleConfirmDeleteCustomExercise = async () => {
+    if (!pendingDeleteExercise) return
+    const ex = pendingDeleteExercise
+
+    setDeletingExercise(true)
     try {
       const res = await deleteCustomExercise({ data: { exerciseId: ex.id } })
       if (res && res.success) {
@@ -271,10 +280,13 @@ function LogWorkoutPage() {
             .filter((item) => item.exerciseId !== ex.id)
             .map((item, idx) => ({ ...item, orderIndex: idx })),
         )
+        setPendingDeleteExercise(null)
       }
     } catch (err: unknown) {
       console.error(err)
       setError(err instanceof Error ? err.message : 'Could not delete custom exercise.')
+    } finally {
+      setDeletingExercise(false)
     }
   }
 
@@ -781,7 +793,7 @@ function LogWorkoutPage() {
                             </button>
                             <button
                               type="button"
-                              onClick={(e) => handleDeleteCustomExercise(ex, e)}
+                              onClick={(e) => handleRequestDeleteCustomExercise(ex, e)}
                               className="p-1 rounded hover:bg-red-500/10 text-slate-400 dark:text-zinc-500 hover:text-red-500 transition"
                               title="Delete custom exercise"
                               aria-label={`Delete ${ex.name}`}
@@ -1201,6 +1213,20 @@ function LogWorkoutPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteExercise)}
+        title="Delete Custom Exercise"
+        description={
+          pendingDeleteExercise
+            ? `Are you sure you want to delete custom exercise "${pendingDeleteExercise.name}"? This action cannot be undone.`
+            : ''
+        }
+        confirmLabel="Delete Exercise"
+        loading={deletingExercise}
+        onConfirm={handleConfirmDeleteCustomExercise}
+        onCancel={() => setPendingDeleteExercise(null)}
+      />
     </div>
   )
 }

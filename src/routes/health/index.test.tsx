@@ -203,12 +203,13 @@ describe('Health metrics feature', () => {
   })
 
   it('deletes an existing health metric after user confirmation', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
-
     render(<HealthDashboardPage />)
 
     await screen.findByText('Morning weigh-in')
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+
+    expect(screen.getByRole('alertdialog')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Entry' }))
 
     await waitFor(() => {
       expect(deleteHealthMetricMock).toHaveBeenCalledWith({

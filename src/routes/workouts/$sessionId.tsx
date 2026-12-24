@@ -1,6 +1,7 @@
 import { useUser } from '@clerk/tanstack-start'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
+import ConfirmDialog from '../../components/ConfirmDialog'
 import {
   deleteWorkoutSession,
   getCurrentUserProfile,
@@ -24,6 +25,7 @@ function WorkoutSessionDetailPage() {
   const [errorMsg, setErrorMsg] = useState('')
   const [successMsg, setSuccessMsg] = useState('')
   const [isEditing, setIsEditing] = useState(false)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
 
   const [title, setTitle] = useState('')
   const [sessionDate, setSessionDate] = useState('')
@@ -116,13 +118,14 @@ function WorkoutSessionDetailPage() {
   }
 
   const handleDelete = async () => {
-    if (!session || !window.confirm('Are you sure you want to delete this workout?')) return
+    if (!session) return
 
     setSaving(true)
     setErrorMsg('')
 
     try {
       await deleteWorkoutSession({ data: { sessionId: session.id } })
+      setShowDeleteConfirm(false)
       navigate({ to: '/workouts' })
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to delete workout.')
@@ -197,7 +200,7 @@ function WorkoutSessionDetailPage() {
             type="button"
             className="btn btn-danger text-xs py-1.5 px-3"
             disabled={saving}
-            onClick={handleDelete}
+            onClick={() => setShowDeleteConfirm(true)}
           >
             Delete
           </button>
@@ -400,6 +403,16 @@ function WorkoutSessionDetailPage() {
           </div>
         ))}
       </div>
+
+      <ConfirmDialog
+        open={showDeleteConfirm}
+        title="Delete Workout"
+        description={`Are you sure you want to delete "${session.title}"? This action cannot be undone.`}
+        confirmLabel="Delete Workout"
+        loading={saving}
+        onConfirm={handleDelete}
+        onCancel={() => setShowDeleteConfirm(false)}
+      />
     </div>
   )
 }

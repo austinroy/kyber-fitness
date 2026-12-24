@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useUser } from '@clerk/tanstack-start'
 import { useEffect, useState } from 'react'
+import ConfirmDialog from '../../components/ConfirmDialog'
 import {
   getCurrentUserProfile,
   getWorkoutPrograms,
@@ -37,6 +38,10 @@ function ProgramsDashboardPage() {
   const [assignSuccess, setAssignSuccess] = useState('')
   const [assignError, setAssignError] = useState('')
   const [error, setError] = useState('')
+  const [pendingDeleteProgram, setPendingDeleteProgram] = useState<WorkoutProgramSummary | null>(
+    null,
+  )
+  const [deletingProgram, setDeletingProgram] = useState(false)
 
   useEffect(() => {
     if (isLoaded) {
@@ -79,17 +84,20 @@ function ProgramsDashboardPage() {
     }
   }
 
-  const handleDelete = async (programId: string) => {
-    if (!confirm('Are you sure you want to delete this program? This action cannot be undone.')) {
-      return
-    }
+  const handleConfirmDelete = async () => {
+    if (!pendingDeleteProgram) return
 
+    setDeletingProgram(true)
+    setError('')
     try {
-      await deleteWorkoutProgram({ data: { programId } })
-      setPrograms(programs.filter((p) => p.id !== programId))
+      await deleteWorkoutProgram({ data: { programId: pendingDeleteProgram.id } })
+      setPrograms((prev) => prev.filter((p) => p.id !== pendingDeleteProgram.id))
+      setPendingDeleteProgram(null)
     } catch (err) {
       console.error(err)
-      alert('Could not delete program.')
+      setError('Could not delete program. Please try again.')
+    } finally {
+      setDeletingProgram(false)
     }
   }
 
@@ -262,7 +270,7 @@ function ProgramsDashboardPage() {
                     </Link>
                     <button
                       type="button"
-                      onClick={() => handleDelete(prog.id)}
+                      onClick={() => setPendingDeleteProgram(prog)}
                       className="btn p-1.5 bg-red-950/20 hover:bg-red-950/60 border border-red-900/30 rounded text-red-400 flex items-center justify-center"
                       title="Delete Program"
                       aria-label={`Delete ${prog.title}`}
@@ -503,6 +511,20 @@ function ProgramsDashboardPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteProgram)}
+        title="Delete Workout Program"
+        description={
+          pendingDeleteProgram
+            ? `Are you sure you want to delete "${pendingDeleteProgram.title}"? This action cannot be undone.`
+            : ''
+        }
+        confirmLabel="Delete Program"
+        loading={deletingProgram}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setPendingDeleteProgram(null)}
+      />
     </div>
   )
 }

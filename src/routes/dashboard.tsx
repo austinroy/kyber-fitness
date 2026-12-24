@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useUser } from '@clerk/tanstack-start'
 import { useEffect, useState } from 'react'
+import ConfirmDialog from '../components/ConfirmDialog'
 import {
   getCurrentUserProfile,
   getWorkoutSessionsHistory,
@@ -45,15 +46,18 @@ function DashboardPage() {
   const [logSuccess, setLogSuccess] = useState(false)
   const [logging, setLogging] = useState(false)
   const [deletingSessionId, setDeletingSessionId] = useState<string | null>(null)
+  const [pendingDeleteSession, setPendingDeleteSession] = useState<WorkoutSessionRecord | null>(
+    null,
+  )
 
-  const handleDeleteWorkout = async (sessionId: string) => {
-    if (!window.confirm('Are you sure you want to delete this workout session?')) {
-      return
-    }
+  const handleConfirmDeleteWorkout = async () => {
+    if (!pendingDeleteSession) return
+    const sessionId = pendingDeleteSession.id
     setDeletingSessionId(sessionId)
     try {
       await deleteWorkoutSession({ data: { sessionId } })
       setWorkouts((prev) => prev.filter((item) => item.id !== sessionId))
+      setPendingDeleteSession(null)
     } catch (err) {
       console.error(err)
     } finally {
@@ -486,7 +490,7 @@ function DashboardPage() {
                       <button
                         type="button"
                         disabled={deletingSessionId === sess.id}
-                        onClick={() => handleDeleteWorkout(sess.id)}
+                        onClick={() => setPendingDeleteSession(sess)}
                         className="btn btn-danger py-1 px-3 text-xs flex-1 sm:flex-initial"
                       >
                         {deletingSessionId === sess.id ? '...' : 'Delete'}
@@ -730,6 +734,20 @@ function DashboardPage() {
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteSession)}
+        title="Delete Workout Session"
+        description={
+          pendingDeleteSession
+            ? `Are you sure you want to delete "${pendingDeleteSession.title}"? This action cannot be undone.`
+            : ''
+        }
+        confirmLabel="Delete Workout"
+        loading={Boolean(deletingSessionId)}
+        onConfirm={handleConfirmDeleteWorkout}
+        onCancel={() => setPendingDeleteSession(null)}
+      />
     </div>
   )
 }

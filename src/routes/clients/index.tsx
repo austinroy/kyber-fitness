@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useUser } from '@clerk/tanstack-start'
 import { useEffect, useState } from 'react'
+import ConfirmDialog from '../../components/ConfirmDialog'
 import {
   getCurrentUserProfile,
   getTrainerClientsList,
@@ -61,6 +62,7 @@ function TrainerClientsPage() {
   const [notePinned, setNotePinned] = useState(false)
   const [savingNote, setSavingNote] = useState(false)
   const [noteStatus, setNoteStatus] = useState('')
+  const [pendingDeleteNote, setPendingDeleteNote] = useState<CoachingNoteRecord | null>(null)
 
   // Load baseline profile & check if Trainer
   useEffect(() => {
@@ -251,8 +253,9 @@ function TrainerClientsPage() {
     setDetailTab('notes')
   }
 
-  const handleNoteDelete = async (note: CoachingNoteRecord) => {
-    if (!selectedClientId || !window.confirm('Delete this private coaching note?')) return
+  const handleConfirmNoteDelete = async () => {
+    if (!selectedClientId || !pendingDeleteNote) return
+    const note = pendingDeleteNote
 
     setSavingNote(true)
     setNoteStatus('')
@@ -261,6 +264,7 @@ function TrainerClientsPage() {
       await deleteCoachingNote({ data: { clientId: selectedClientId, noteId: note.id } })
       await refreshCoachingNotes()
       if (noteId === note.id) resetNoteForm()
+      setPendingDeleteNote(null)
       setNoteStatus('Coaching note deleted.')
       setTimeout(() => setNoteStatus(''), 3000)
     } catch (err) {
@@ -949,7 +953,7 @@ function TrainerClientsPage() {
                                   type="button"
                                   className="btn btn-danger py-1 px-3 text-[10px]"
                                   disabled={savingNote}
-                                  onClick={() => handleNoteDelete(note)}
+                                  onClick={() => setPendingDeleteNote(note)}
                                 >
                                   Delete
                                 </button>
@@ -1062,6 +1066,20 @@ function TrainerClientsPage() {
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteNote)}
+        title="Delete Coaching Note"
+        description={
+          pendingDeleteNote
+            ? `Are you sure you want to delete private coaching note "${pendingDeleteNote.title}"? This action cannot be undone.`
+            : ''
+        }
+        confirmLabel="Delete Note"
+        loading={savingNote}
+        onConfirm={handleConfirmNoteDelete}
+        onCancel={() => setPendingDeleteNote(null)}
+      />
     </div>
   )
 }
