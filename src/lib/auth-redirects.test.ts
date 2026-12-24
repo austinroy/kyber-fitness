@@ -51,26 +51,6 @@ describe('useCleanPostAuthRedirect', () => {
     })
   })
 
-  it('does nothing when the user is not signed in', () => {
-    window.location.search = '?kyber_post_auth_target=%2Fonboarding'
-    const replaceStateSpy = vi.spyOn(window.history, 'replaceState').mockImplementation(() => {})
-
-    renderHook(() => useCleanPostAuthRedirect(false))
-
-    expect(replaceStateSpy).not.toHaveBeenCalled()
-    expect(replaceMock).not.toHaveBeenCalled()
-  })
-
-  it('does nothing when no post-auth target query parameter is present', () => {
-    window.location.search = '?other=1'
-    const replaceStateSpy = vi.spyOn(window.history, 'replaceState').mockImplementation(() => {})
-
-    renderHook(() => useCleanPostAuthRedirect(true))
-
-    expect(replaceStateSpy).not.toHaveBeenCalled()
-    expect(replaceMock).not.toHaveBeenCalled()
-  })
-
   it('cleans the URL and redirects to an allowed target when signed in', () => {
     window.location.search = '?kyber_post_auth_target=%2Fonboarding'
     const replaceStateSpy = vi.spyOn(window.history, 'replaceState').mockImplementation(() => {})

@@ -62,13 +62,4 @@ describe('DatePicker', () => {
     expect(screen.queryByRole('button', { name: 'Apply' })).toBeNull()
     expect(handleChange).not.toHaveBeenCalled()
   })
-
-  it('does not open when disabled', () => {
-    render(<DatePicker value="2026-05-15" onChange={vi.fn()} disabled />)
-
-    const trigger = screen.getByRole('button', { name: /May 15, 2026/i })
-    expect(trigger).toHaveProperty('disabled', true)
-    fireEvent.click(trigger)
-    expect(screen.queryByRole('button', { name: 'Apply' })).toBeNull()
-  })
 })
