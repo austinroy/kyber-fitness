@@ -153,8 +153,15 @@ function SettingsPage() {
 
   if (profileLoading) {
     return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center min-h-[50vh]">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary-container)]"></div>
+      <div
+        role="status"
+        aria-live="polite"
+        className="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center min-h-[50vh]"
+      >
+        <div
+          aria-hidden="true"
+          className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary-container)]"
+        ></div>
         <p className="body-md text-[var(--on-surface-variant)] mt-4">Loading settings...</p>
       </div>
     )
@@ -177,23 +184,38 @@ function SettingsPage() {
 
       {/* Global Alerts */}
       {error && (
-        <div className="p-4 rounded-md bg-red-950/40 border border-red-900 text-red-300 body-md flex items-center gap-3">
-          <span className="material-symbols-outlined text-red-400">error</span>
+        <div
+          role="alert"
+          className="p-4 rounded-md bg-red-950/40 border border-red-900 text-red-300 body-md flex items-center gap-3"
+        >
+          <span aria-hidden="true" className="material-symbols-outlined text-red-400">
+            error
+          </span>
           <span>{error}</span>
         </div>
       )}
 
       {success && (
-        <div className="p-4 rounded-md bg-emerald-950/40 border border-emerald-900 text-emerald-300 body-md flex items-center justify-between gap-3 animate-fade-in">
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-4 rounded-md bg-emerald-950/40 border border-emerald-900 text-emerald-300 body-md flex items-center justify-between gap-3 animate-fade-in"
+        >
           <div className="flex items-center gap-3">
-            <span className="material-symbols-outlined text-emerald-400">check_circle</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-emerald-400">
+              check_circle
+            </span>
             <span>Settings saved successfully.</span>
           </div>
           <button
+            type="button"
+            aria-label="Dismiss success notification"
             onClick={() => setSuccess(false)}
-            className="text-emerald-300/60 hover:text-emerald-300"
+            className="text-emerald-300/80 hover:text-emerald-300"
           >
-            <span className="material-symbols-outlined text-sm">close</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm">
+              close
+            </span>
           </button>
         </div>
       )}
@@ -202,16 +224,24 @@ function SettingsPage() {
         {/* Base Details Card */}
         <div className="card space-y-4">
           <div className="flex items-center gap-2 border-b border-slate-200 dark:border-white/5 pb-2">
-            <span className="material-symbols-outlined text-[var(--primary-container)]">badge</span>
-            <h3 className="headline-md text-lg font-bold text-slate-900 dark:text-white">
+            <span
+              aria-hidden="true"
+              className="material-symbols-outlined text-[var(--primary-container)]"
+            >
+              badge
+            </span>
+            <h2 className="headline-md text-lg font-bold text-slate-900 dark:text-white">
               Profile Information
-            </h3>
+            </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="input-group">
-              <label className="label-md text-[var(--on-surface-variant)]">Display Name</label>
+              <label htmlFor="settings-name" className="label-md text-[var(--on-surface-variant)]">
+                Display Name
+              </label>
               <input
+                id="settings-name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -221,14 +251,17 @@ function SettingsPage() {
               />
             </div>
             <div className="input-group">
-              <label className="label-md text-[var(--on-surface-variant)]">Email Address</label>
+              <label htmlFor="settings-email" className="label-md text-[var(--on-surface-variant)]">
+                Email Address
+              </label>
               <input
+                id="settings-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 disabled
-                className="input-field bg-slate-100 dark:bg-white/[0.02] text-slate-500 dark:text-white/40 border-slate-200 dark:border-white/5 cursor-not-allowed"
+                className="input-field bg-slate-100 dark:bg-white/[0.02] text-slate-500 dark:text-white/50 border-slate-200 dark:border-white/5 cursor-not-allowed"
               />
             </div>
           </div>
@@ -239,22 +272,33 @@ function SettingsPage() {
           /* Athlete Bio Metrics Card */
           <div className="card space-y-4">
             <div className="flex items-center gap-2 border-b border-slate-200 dark:border-white/5 pb-2">
-              <span className="material-symbols-outlined text-[var(--primary-container)]">
+              <span
+                aria-hidden="true"
+                className="material-symbols-outlined text-[var(--primary-container)]"
+              >
                 fitness_center
               </span>
-              <h3 className="headline-md text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="headline-md text-lg font-bold text-slate-900 dark:text-white">
                 About You
-              </h3>
+              </h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="input-group">
-                <label className="label-md text-[var(--on-surface-variant)]">Date of Birth</label>
-                <DatePicker value={dob} onChange={setDob} />
+                <label htmlFor="settings-dob" className="label-md text-[var(--on-surface-variant)]">
+                  Date of Birth
+                </label>
+                <DatePicker id="settings-dob" value={dob} onChange={setDob} />
               </div>
               <div className="input-group">
-                <label className="label-md text-[var(--on-surface-variant)]">Gender</label>
+                <label
+                  htmlFor="settings-gender"
+                  className="label-md text-[var(--on-surface-variant)]"
+                >
+                  Gender
+                </label>
                 <select
+                  id="settings-gender"
                   value={gender}
                   onChange={(e) => setGender(e.target.value)}
                   className="input-field bg-[var(--surface-container-lowest)] text-slate-900 dark:text-white"
@@ -267,8 +311,14 @@ function SettingsPage() {
                 </select>
               </div>
               <div className="input-group">
-                <label className="label-md text-[var(--on-surface-variant)]">Height (cm)</label>
+                <label
+                  htmlFor="settings-height"
+                  className="label-md text-[var(--on-surface-variant)]"
+                >
+                  Height (cm)
+                </label>
                 <input
+                  id="settings-height"
                   type="number"
                   step="0.1"
                   value={height}
@@ -281,8 +331,14 @@ function SettingsPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="input-group">
-                <label className="label-md text-[var(--on-surface-variant)]">Activity Level</label>
+                <label
+                  htmlFor="settings-activity"
+                  className="label-md text-[var(--on-surface-variant)]"
+                >
+                  Activity Level
+                </label>
                 <select
+                  id="settings-activity"
                   value={activity}
                   onChange={(e) => setActivity(e.target.value)}
                   className="input-field bg-[var(--surface-container-lowest)] text-slate-900 dark:text-white"
@@ -295,8 +351,14 @@ function SettingsPage() {
                 </select>
               </div>
               <div className="input-group">
-                <label className="label-md text-[var(--on-surface-variant)]">Fitness Goal</label>
+                <label
+                  htmlFor="settings-goal"
+                  className="label-md text-[var(--on-surface-variant)]"
+                >
+                  Fitness Goal
+                </label>
                 <input
+                  id="settings-goal"
                   type="text"
                   value={goal}
                   onChange={(e) => setGoal(e.target.value)}
@@ -307,10 +369,11 @@ function SettingsPage() {
             </div>
 
             <div className="input-group">
-              <label className="label-md text-[var(--on-surface-variant)]">
+              <label htmlFor="settings-notes" className="label-md text-[var(--on-surface-variant)]">
                 Health & Injury Notes
               </label>
               <textarea
+                id="settings-notes"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="List any past injuries, physical limits, or notes for your coach..."
@@ -322,20 +385,27 @@ function SettingsPage() {
           /* Trainer Credentials Card */
           <div className="card space-y-4">
             <div className="flex items-center gap-2 border-b border-slate-200 dark:border-white/5 pb-2">
-              <span className="material-symbols-outlined text-[var(--secondary-container)]">
+              <span
+                aria-hidden="true"
+                className="material-symbols-outlined text-[var(--secondary-container)]"
+              >
                 sports
               </span>
-              <h3 className="headline-md text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="headline-md text-lg font-bold text-slate-900 dark:text-white">
                 Coaching Details
-              </h3>
+              </h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="input-group">
-                <label className="label-md text-[var(--on-surface-variant)]">
+                <label
+                  htmlFor="settings-business"
+                  className="label-md text-[var(--on-surface-variant)]"
+                >
                   Business or Gym Name
                 </label>
                 <input
+                  id="settings-business"
                   type="text"
                   value={businessName}
                   onChange={(e) => setBusinessName(e.target.value)}
@@ -344,10 +414,14 @@ function SettingsPage() {
                 />
               </div>
               <div className="input-group">
-                <label className="label-md text-[var(--on-surface-variant)]">
+                <label
+                  htmlFor="settings-experience"
+                  className="label-md text-[var(--on-surface-variant)]"
+                >
                   Years of Experience
                 </label>
                 <input
+                  id="settings-experience"
                   type="number"
                   value={experience}
                   onChange={(e) => setExperience(e.target.value)}
@@ -358,8 +432,14 @@ function SettingsPage() {
             </div>
 
             <div className="input-group">
-              <label className="label-md text-[var(--on-surface-variant)]">Specialties</label>
+              <label
+                htmlFor="settings-specialization"
+                className="label-md text-[var(--on-surface-variant)]"
+              >
+                Specialties
+              </label>
               <input
+                id="settings-specialization"
                 type="text"
                 value={specialization}
                 onChange={(e) => setSpecialization(e.target.value)}
@@ -369,8 +449,11 @@ function SettingsPage() {
             </div>
 
             <div className="input-group">
-              <label className="label-md text-[var(--on-surface-variant)]">Bio</label>
+              <label htmlFor="settings-bio" className="label-md text-[var(--on-surface-variant)]">
+                Bio
+              </label>
               <textarea
+                id="settings-bio"
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 placeholder="Describe your coaching philosophy and background..."
@@ -384,12 +467,15 @@ function SettingsPage() {
         <div className="card space-y-4">
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/5 pb-2">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[var(--secondary-container)]">
+              <span
+                aria-hidden="true"
+                className="material-symbols-outlined text-[var(--secondary-container)]"
+              >
                 dashboard_customize
               </span>
-              <h3 className="headline-md text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="headline-md text-lg font-bold text-slate-900 dark:text-white">
                 Navigation Style
-              </h3>
+              </h2>
             </div>
           </div>
 
@@ -397,10 +483,15 @@ function SettingsPage() {
             Pick how you want to navigate the app. Changes apply right away.
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <div
+            role="group"
+            aria-label="Navigation style"
+            className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1"
+          >
             {/* Floating Island Option */}
             <button
               type="button"
+              aria-pressed={navLayout === 'floating'}
               onClick={() => handleNavLayoutChange('floating')}
               className={`p-4 rounded-2xl border text-left transition-all ${
                 navLayout === 'floating'
@@ -413,7 +504,10 @@ function SettingsPage() {
                   Floating Island
                 </span>
                 {navLayout === 'floating' && (
-                  <span className="w-2 h-2 rounded-full bg-lime-600 dark:bg-[#D4FF00] shadow-[0_0_8px_#65a30d] dark:shadow-[0_0_8px_#D4FF00]"></span>
+                  <span
+                    aria-hidden="true"
+                    className="w-2 h-2 rounded-full bg-lime-600 dark:bg-[#D4FF00] shadow-[0_0_8px_#65a30d] dark:shadow-[0_0_8px_#D4FF00]"
+                  ></span>
                 )}
               </div>
               <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
@@ -427,6 +521,7 @@ function SettingsPage() {
             {/* Full-Bleed Top Bar Option */}
             <button
               type="button"
+              aria-pressed={navLayout === 'full-bleed'}
               onClick={() => handleNavLayoutChange('full-bleed')}
               className={`p-4 rounded-2xl border text-left transition-all ${
                 navLayout === 'full-bleed'
@@ -439,7 +534,10 @@ function SettingsPage() {
                   Full-Bleed Top Bar
                 </span>
                 {navLayout === 'full-bleed' && (
-                  <span className="w-2 h-2 rounded-full bg-cyan-600 dark:bg-[#00F0FF] shadow-[0_0_8px_#0891b2] dark:shadow-[0_0_8px_#00F0FF]"></span>
+                  <span
+                    aria-hidden="true"
+                    className="w-2 h-2 rounded-full bg-cyan-600 dark:bg-[#00F0FF] shadow-[0_0_8px_#0891b2] dark:shadow-[0_0_8px_#00F0FF]"
+                  ></span>
                 )}
               </div>
               <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
@@ -453,6 +551,7 @@ function SettingsPage() {
             {/* Classic Sidebar Option */}
             <button
               type="button"
+              aria-pressed={navLayout === 'sidebar'}
               onClick={() => handleNavLayoutChange('sidebar')}
               className={`p-4 rounded-2xl border text-left transition-all ${
                 navLayout === 'sidebar'

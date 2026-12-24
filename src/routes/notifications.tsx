@@ -74,8 +74,15 @@ function NotificationsPage() {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center min-h-[50vh]">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary-container)]"></div>
+      <div
+        role="status"
+        aria-live="polite"
+        className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center min-h-[50vh]"
+      >
+        <div
+          aria-hidden="true"
+          className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary-container)]"
+        ></div>
         <p className="body-md text-[var(--on-surface-variant)] mt-4">Loading notifications...</p>
       </div>
     )
@@ -94,11 +101,16 @@ function NotificationsPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex rounded-md border border-slate-200 dark:border-white/10 overflow-hidden">
+          <div
+            role="group"
+            aria-label="Filter notifications"
+            className="flex rounded-md border border-slate-200 dark:border-white/10 overflow-hidden"
+          >
             {(['all', 'unread'] as const).map((mode) => (
               <button
                 key={mode}
                 type="button"
+                aria-pressed={filter === mode}
                 onClick={() => setFilter(mode)}
                 className={`px-4 py-2 text-xs font-bold uppercase ${
                   filter === mode
@@ -110,26 +122,36 @@ function NotificationsPage() {
               </button>
             ))}
           </div>
-          <button onClick={handleMarkAllRead} className="btn btn-secondary text-xs py-1.5 px-3">
+          <button
+            type="button"
+            onClick={handleMarkAllRead}
+            className="btn btn-secondary text-xs py-1.5 px-3"
+          >
             Mark All Read
           </button>
         </div>
       </div>
 
       {error && (
-        <div className="p-4 rounded-md bg-red-950/40 border border-red-900 text-red-300 body-md">
+        <div
+          role="alert"
+          className="p-4 rounded-md bg-red-950/40 border border-red-900 text-red-300 body-md"
+        >
           {error}
         </div>
       )}
 
       {notifications.length === 0 ? (
         <div className="card text-center py-16 border-dashed border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.01] max-w-2xl mx-auto">
-          <span className="material-symbols-outlined text-[var(--secondary-container)] text-5xl mb-4">
+          <span
+            aria-hidden="true"
+            className="material-symbols-outlined text-[var(--secondary-container)] text-5xl mb-4"
+          >
             notifications
           </span>
-          <h3 className="headline-lg font-black text-slate-900 dark:text-white text-xl">
+          <h2 className="headline-lg font-black text-slate-900 dark:text-white text-xl">
             All caught up
-          </h3>
+          </h2>
           <p className="body-md text-[var(--on-surface-variant)] text-sm max-w-md mx-auto mt-2">
             New invites, assigned workouts, and notifications will show up here.
           </p>
@@ -153,9 +175,9 @@ function NotificationsPage() {
                       {new Date(item.createdAt).toLocaleString()}
                     </span>
                   </div>
-                  <h3 className="headline-md text-slate-900 dark:text-white font-black text-lg m-0">
+                  <h2 className="headline-md text-slate-900 dark:text-white font-black text-lg m-0">
                     {item.title}
-                  </h3>
+                  </h2>
                   <p className="body-md text-[var(--on-surface-variant)] text-sm m-0">
                     {item.body}
                   </p>
@@ -168,6 +190,7 @@ function NotificationsPage() {
                   )}
                   {!item.readAt && (
                     <button
+                      type="button"
                       onClick={() => handleMarkRead(item.id)}
                       className="btn btn-secondary text-xs py-1.5 px-3"
                     >

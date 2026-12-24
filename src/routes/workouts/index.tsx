@@ -80,8 +80,15 @@ function WorkoutsPage() {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center min-h-[50vh]">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary-container)]"></div>
+      <div
+        role="status"
+        aria-live="polite"
+        className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center min-h-[50vh]"
+      >
+        <div
+          aria-hidden="true"
+          className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary-container)]"
+        ></div>
         <p className="body-md text-[var(--on-surface-variant)] mt-4">Loading your workouts...</p>
       </div>
     )
@@ -104,7 +111,10 @@ function WorkoutsPage() {
       </div>
 
       {errorMsg && (
-        <div className="p-3 text-xs rounded bg-red-950/40 border border-red-900 text-red-300">
+        <div
+          role="alert"
+          className="p-3 text-xs rounded bg-red-950/40 border border-red-900 text-red-300"
+        >
           {errorMsg}
         </div>
       )}
@@ -135,40 +145,45 @@ function WorkoutsPage() {
               {sessions.map((sess) => (
                 <div
                   key={sess.id}
-                  onClick={() => setSelectedSession(sess)}
-                  className={`card text-left w-full relative transition-all block cursor-pointer ${
+                  className={`card text-left w-full relative transition-all block ${
                     selectedSession?.id === sess.id
                       ? 'border-[var(--primary-container)] bg-lime-500/5 dark:bg-white/[0.03]'
                       : 'border-slate-200 dark:border-white/5 bg-[var(--surface-container)] hover:border-slate-300 dark:hover:border-white/20'
                   }`}
                 >
-                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-1 sm:gap-3">
-                    <h4 className="font-bold text-slate-900 dark:text-white text-base break-words m-0 min-w-0">
-                      {sess.title}
-                    </h4>
-                    <span className="text-[10px] text-[var(--on-surface-variant)] whitespace-nowrap">
-                      {sess.sessionDate}
-                    </span>
-                  </div>
-                  <p className="body-md text-xs text-[var(--on-surface-variant)] mt-1 mb-3">
-                    {sess.exercises.length} exercise{sess.exercises.length === 1 ? '' : 's'}
-                  </p>
-
-                  <div className="flex flex-wrap gap-1">
-                    {sess.exercises.map((ex) => (
-                      <span
-                        key={ex.id}
-                        className="chip py-0.5 px-2 text-[8px] max-w-full break-words"
-                      >
-                        {ex.name}
+                  <button
+                    type="button"
+                    aria-pressed={selectedSession?.id === sess.id}
+                    onClick={() => setSelectedSession(sess)}
+                    className="w-full text-left block cursor-pointer bg-transparent border-0 p-0"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-1 sm:gap-3">
+                      <h4 className="font-bold text-slate-900 dark:text-white text-base break-words m-0 min-w-0">
+                        {sess.title}
+                      </h4>
+                      <span className="text-[10px] text-[var(--on-surface-variant)] whitespace-nowrap">
+                        {sess.sessionDate}
                       </span>
-                    ))}
-                  </div>
+                    </div>
+                    <p className="body-md text-xs text-[var(--on-surface-variant)] mt-1 mb-3">
+                      {sess.exercises.length} exercise{sess.exercises.length === 1 ? '' : 's'}
+                    </p>
+
+                    <div className="flex flex-wrap gap-1">
+                      {sess.exercises.map((ex) => (
+                        <span
+                          key={ex.id}
+                          className="chip py-0.5 px-2 text-[8px] max-w-full break-words"
+                        >
+                          {ex.name}
+                        </span>
+                      ))}
+                    </div>
+                  </button>
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     <Link
                       to="/workouts/$sessionId"
                       params={{ sessionId: sess.id }}
-                      onClick={(event) => event.stopPropagation()}
                       className="btn btn-secondary flex-1 justify-center text-[10px] py-1.5 px-2"
                     >
                       View
@@ -176,7 +191,6 @@ function WorkoutsPage() {
                     <Link
                       to="/workouts/new"
                       search={{ sessionId: sess.id }}
-                      onClick={(event) => event.stopPropagation()}
                       className="btn btn-secondary flex-1 justify-center text-[10px] py-1.5 px-2"
                     >
                       Edit
@@ -282,7 +296,7 @@ function WorkoutsPage() {
                       {/* Exercise Name and category */}
                       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 border-b border-slate-200 dark:border-white/5 pb-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="label-md text-xs text-slate-400 dark:text-white/40">
+                          <span className="label-md text-xs text-slate-500 dark:text-zinc-400">
                             #{idx + 1}
                           </span>
                           <h4 className="headline-md text-slate-900 dark:text-white font-bold text-base m-0 break-words">

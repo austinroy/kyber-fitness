@@ -272,8 +272,15 @@ function TrainerClientsPage() {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center min-h-[50vh]">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary-container)]"></div>
+      <div
+        role="status"
+        aria-live="polite"
+        className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center min-h-[50vh]"
+      >
+        <div
+          aria-hidden="true"
+          className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary-container)]"
+        ></div>
         <p className="body-md text-[var(--on-surface-variant)] mt-4">Loading clients...</p>
       </div>
     )
@@ -338,7 +345,12 @@ function TrainerClientsPage() {
           </span>
         </div>
         <div className="border border-slate-200 dark:border-white/5 rounded p-2 bg-slate-50/70 dark:bg-black/20">
-          <svg viewBox={`0 0 ${svgWidth} ${svgHeight}`} className="w-full h-auto overflow-visible">
+          <svg
+            role="img"
+            aria-label={`Client ${activeMetricType.replace('_', ' ')} trend from ${chronologicalData[0].date} to ${chronologicalData[chronologicalData.length - 1].date}. Peak ${maxVal.toFixed(1)}, low ${minVal.toFixed(1)}.`}
+            viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+            className="w-full h-auto overflow-visible"
+          >
             <defs>
               <linearGradient id="clientChartGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor={themeHex} stopOpacity="0.18" />
@@ -400,23 +412,34 @@ function TrainerClientsPage() {
             </p>
 
             {inviteSuccess && (
-              <div className="p-3 text-xs rounded bg-green-950/40 border border-green-900 text-green-300">
+              <div
+                role="status"
+                aria-live="polite"
+                className="p-3 text-xs rounded bg-green-950/40 border border-green-900 text-green-300"
+              >
                 {inviteSuccess}
               </div>
             )}
 
             {inviteError && (
-              <div className="p-3 text-xs rounded bg-red-950/40 border border-red-900 text-red-300">
+              <div
+                role="alert"
+                className="p-3 text-xs rounded bg-red-950/40 border border-red-900 text-red-300"
+              >
                 {inviteError}
               </div>
             )}
 
             <form onSubmit={handleInviteSubmit} className="space-y-4">
               <div className="input-group">
-                <label className="label-md text-xs text-[var(--on-surface-variant)]">
+                <label
+                  htmlFor="client-invite-email"
+                  className="label-md text-xs text-[var(--on-surface-variant)]"
+                >
                   Client's Email
                 </label>
                 <input
+                  id="client-invite-email"
                   type="email"
                   required
                   value={inviteEmail}
@@ -453,6 +476,8 @@ function TrainerClientsPage() {
                 {activePartnerships.map((rel) => (
                   <button
                     key={rel.client.id}
+                    type="button"
+                    aria-pressed={selectedClientId === rel.client.id}
                     onClick={() => setSelectedClientId(rel.client.id)}
                     className={`w-full flex items-center justify-between p-3 rounded-md border transition-all text-left ${
                       selectedClientId === rel.client.id
@@ -588,8 +613,15 @@ function TrainerClientsPage() {
               </div>
 
               {/* Console Tabs */}
-              <div className="flex border-b border-[var(--line)] gap-2 overflow-x-auto pb-px whitespace-nowrap">
+              <div
+                role="tablist"
+                aria-label="Client details sections"
+                className="flex border-b border-[var(--line)] gap-2 overflow-x-auto pb-px whitespace-nowrap"
+              >
                 <button
+                  type="button"
+                  role="tab"
+                  aria-selected={detailTab === 'workouts'}
                   onClick={() => setDetailTab('workouts')}
                   className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 flex items-center gap-2 transition-all rounded-t-md ${
                     detailTab === 'workouts'
@@ -597,10 +629,15 @@ function TrainerClientsPage() {
                       : 'border-transparent text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-[var(--link-bg-hover)]'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-sm">fitness_center</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">
+                    fitness_center
+                  </span>
                   Workouts ({selectedClientWorkouts.length})
                 </button>
                 <button
+                  type="button"
+                  role="tab"
+                  aria-selected={detailTab === 'health'}
                   onClick={() => setDetailTab('health')}
                   className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 flex items-center gap-2 transition-all rounded-t-md ${
                     detailTab === 'health'
@@ -608,10 +645,15 @@ function TrainerClientsPage() {
                       : 'border-transparent text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-[var(--link-bg-hover)]'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-sm">monitoring</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">
+                    monitoring
+                  </span>
                   Health Metrics
                 </button>
                 <button
+                  type="button"
+                  role="tab"
+                  aria-selected={detailTab === 'notes'}
                   onClick={() => setDetailTab('notes')}
                   className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 flex items-center gap-2 transition-all rounded-t-md ${
                     detailTab === 'notes'
@@ -619,10 +661,15 @@ function TrainerClientsPage() {
                       : 'border-transparent text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-[var(--link-bg-hover)]'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-sm">clinical_notes</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">
+                    clinical_notes
+                  </span>
                   Coaching Notes ({selectedClientNotes.length})
                 </button>
                 <button
+                  type="button"
+                  role="tab"
+                  aria-selected={detailTab === 'sync'}
                   onClick={() => setDetailTab('sync')}
                   className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 flex items-center gap-2 transition-all rounded-t-md ${
                     detailTab === 'sync'
@@ -630,7 +677,9 @@ function TrainerClientsPage() {
                       : 'border-transparent text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-[var(--link-bg-hover)]'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-sm">add_box</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">
+                    add_box
+                  </span>
                   Log Metric
                 </button>
               </div>
@@ -709,10 +758,16 @@ function TrainerClientsPage() {
                   {detailTab === 'health' && (
                     <div className="space-y-6">
                       {/* Metric type selectors */}
-                      <div className="flex gap-2 bg-slate-100 dark:bg-white/[0.02] p-1 rounded-md max-w-sm border border-slate-200 dark:border-white/5">
+                      <div
+                        role="group"
+                        aria-label="Client metric category"
+                        className="flex gap-2 bg-slate-100 dark:bg-white/[0.02] p-1 rounded-md max-w-sm border border-slate-200 dark:border-white/5"
+                      >
                         {(['weight', 'body_fat', 'resting_hr'] as const).map((type) => (
                           <button
                             key={type}
+                            type="button"
+                            aria-pressed={activeMetricType === type}
                             onClick={() => setActiveMetricType(type)}
                             className={`flex-1 py-1 px-2.5 text-[10px] font-bold uppercase rounded transition-all ${
                               activeMetricType === type
@@ -786,17 +841,25 @@ function TrainerClientsPage() {
                         </h3>
 
                         {noteStatus && (
-                          <div className="p-3 text-xs rounded bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-[var(--on-surface)]">
+                          <div
+                            role="status"
+                            aria-live="polite"
+                            className="p-3 text-xs rounded bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-[var(--on-surface)]"
+                          >
                             {noteStatus}
                           </div>
                         )}
 
                         <form onSubmit={handleNoteSubmit} className="space-y-4">
                           <div className="input-group">
-                            <label className="label-md text-xs text-[var(--on-surface-variant)]">
+                            <label
+                              htmlFor="coaching-note-title"
+                              className="label-md text-xs text-[var(--on-surface-variant)]"
+                            >
                               Note Title
                             </label>
                             <input
+                              id="coaching-note-title"
                               value={noteTitle}
                               onChange={(event) => setNoteTitle(event.target.value)}
                               className="input-field"
@@ -804,10 +867,14 @@ function TrainerClientsPage() {
                             />
                           </div>
                           <div className="input-group">
-                            <label className="label-md text-xs text-[var(--on-surface-variant)]">
+                            <label
+                              htmlFor="coaching-note-body"
+                              className="label-md text-xs text-[var(--on-surface-variant)]"
+                            >
                               Notes
                             </label>
                             <textarea
+                              id="coaching-note-body"
                               value={noteBody}
                               onChange={(event) => setNoteBody(event.target.value)}
                               className="input-field min-h-[140px]"
@@ -904,13 +971,20 @@ function TrainerClientsPage() {
                       </h3>
 
                       {syncSuccess && (
-                        <div className="p-3 text-xs rounded bg-green-950/40 border border-green-900 text-green-300">
+                        <div
+                          role="status"
+                          aria-live="polite"
+                          className="p-3 text-xs rounded bg-green-950/40 border border-green-900 text-green-300"
+                        >
                           {syncSuccess}
                         </div>
                       )}
 
                       {syncError && (
-                        <div className="p-3 text-xs rounded bg-red-950/40 border border-red-900 text-red-300">
+                        <div
+                          role="alert"
+                          className="p-3 text-xs rounded bg-red-950/40 border border-red-900 text-red-300"
+                        >
                           {syncError}
                         </div>
                       )}
@@ -918,10 +992,14 @@ function TrainerClientsPage() {
                       <form onSubmit={handleClientMetricSubmit} className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
                           <div className="input-group">
-                            <label className="label-md text-xs text-[var(--on-surface-variant)] font-bold">
+                            <label
+                              htmlFor="client-metric-type"
+                              className="label-md text-xs text-[var(--on-surface-variant)] font-bold"
+                            >
                               Metric Type
                             </label>
                             <select
+                              id="client-metric-type"
                               value={activeMetricType}
                               onChange={(e) => setActiveMetricType(e.target.value as any)}
                               className="input-field bg-[var(--surface-container-lowest)] text-slate-900 dark:text-white text-xs w-full py-2"
@@ -933,10 +1011,14 @@ function TrainerClientsPage() {
                           </div>
 
                           <div className="input-group">
-                            <label className="label-md text-xs text-[var(--on-surface-variant)] font-bold">
+                            <label
+                              htmlFor="client-metric-value"
+                              className="label-md text-xs text-[var(--on-surface-variant)] font-bold"
+                            >
                               Value ({metricUnit})
                             </label>
                             <input
+                              id="client-metric-value"
                               type="number"
                               step="0.01"
                               required
@@ -949,10 +1031,14 @@ function TrainerClientsPage() {
                         </div>
 
                         <div className="input-group">
-                          <label className="label-md text-xs text-[var(--on-surface-variant)] font-bold font-sans">
+                          <label
+                            htmlFor="client-metric-notes"
+                            className="label-md text-xs text-[var(--on-surface-variant)] font-bold font-sans"
+                          >
                             Notes
                           </label>
                           <textarea
+                            id="client-metric-notes"
                             value={metricNotes}
                             onChange={(e) => setMetricNotes(e.target.value)}
                             placeholder="e.g. Measured during coaching session"

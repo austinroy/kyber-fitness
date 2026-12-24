@@ -41,7 +41,7 @@ describe('DatePicker', () => {
     render(<DatePicker value="2026-01-31" onChange={handleChange} />)
 
     fireEvent.click(screen.getByRole('button', { name: /Jan 31, 2026/i }))
-    fireEvent.click(screen.getByRole('button', { name: 'Month' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Month' }))
     fireEvent.click(screen.getByRole('button', { name: 'Feb' }))
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }))
 

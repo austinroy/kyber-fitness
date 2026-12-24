@@ -132,8 +132,15 @@ function DashboardPage() {
 
   if (profileLoading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center min-h-[50vh]">
-        <div className="animate-spin rounded-full h-10 w-10 border-2 border-slate-200 dark:border-white/10 border-t-lime-600 dark:border-t-[#D4FF00]"></div>
+      <div
+        role="status"
+        aria-live="polite"
+        className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center min-h-[50vh]"
+      >
+        <div
+          aria-hidden="true"
+          className="animate-spin rounded-full h-10 w-10 border-2 border-slate-200 dark:border-white/10 border-t-lime-600 dark:border-t-[#D4FF00]"
+        ></div>
         <p className="body-md text-slate-500 dark:text-zinc-400 text-xs mt-4">
           Loading your dashboard...
         </p>
@@ -209,9 +216,9 @@ function DashboardPage() {
                   )}
                 </div>
 
-                <h3 className="headline-md text-slate-900 dark:text-white font-black text-lg sm:text-xl tracking-tight uppercase m-0 break-words">
+                <h2 className="headline-md text-slate-900 dark:text-white font-black text-lg sm:text-xl tracking-tight uppercase m-0 break-words">
                   {assign.programTitle}
-                </h3>
+                </h2>
 
                 {assign.notes && (
                   <p className="body-md text-slate-600 dark:text-zinc-400 text-xs m-0 italic bg-slate-50 dark:bg-white/[0.02] p-3 rounded border border-slate-200 dark:border-white/5 max-w-2xl">
@@ -399,9 +406,9 @@ function DashboardPage() {
               <div className="w-8 h-8 rounded-lg bg-lime-500/10 text-lime-700 dark:text-[#D4FF00] dark:bg-[#D4FF00]/10 flex items-center justify-center">
                 <span className="material-symbols-outlined text-base">receipt_long</span>
               </div>
-              <h3 className="headline-md text-lg sm:text-xl font-bold text-slate-900 dark:text-white m-0">
+              <h2 className="headline-md text-lg sm:text-xl font-bold text-slate-900 dark:text-white m-0">
                 Recent Workouts
-              </h3>
+              </h2>
             </div>
             <Link
               to="/workouts"
@@ -416,9 +423,9 @@ function DashboardPage() {
               <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 flex items-center justify-center mx-auto mb-3 text-slate-400 dark:text-zinc-500">
                 <span className="material-symbols-outlined text-2xl">fitness_center</span>
               </div>
-              <h4 className="headline-md font-bold text-slate-900 dark:text-white text-lg m-0">
+              <h3 className="headline-md font-bold text-slate-900 dark:text-white text-lg m-0">
                 No workouts logged yet
-              </h4>
+              </h3>
               <p className="body-md text-slate-600 dark:text-zinc-400 text-xs max-w-sm mx-auto mt-2 mb-6 leading-relaxed">
                 {isTrainer
                   ? 'Log your personal workouts or test training splits before assigning them to your clients.'
@@ -511,9 +518,9 @@ function DashboardPage() {
                   <div className="w-8 h-8 rounded-lg bg-cyan-500/10 dark:bg-[#00F0FF]/10 text-cyan-700 dark:text-[#00F0FF] flex items-center justify-center">
                     <span className="material-symbols-outlined text-lg">admin_panel_settings</span>
                   </div>
-                  <h3 className="headline-md text-base font-bold text-slate-900 dark:text-white m-0">
+                  <h2 className="headline-md text-base font-bold text-slate-900 dark:text-white m-0">
                     Coach Shortcuts
-                  </h3>
+                  </h2>
                 </div>
                 <p className="body-md text-slate-600 dark:text-zinc-400 text-xs m-0">
                   Quick access to client management, program builder, and coaching tools.
@@ -641,26 +648,34 @@ function DashboardPage() {
                   <div className="w-8 h-8 rounded-lg bg-cyan-500/10 dark:bg-[#00F0FF]/10 text-cyan-700 dark:text-[#00F0FF] flex items-center justify-center">
                     <span className="material-symbols-outlined text-lg">scale</span>
                   </div>
-                  <h3 className="headline-md text-base font-bold text-slate-900 dark:text-white m-0">
+                  <h2 className="headline-md text-base font-bold text-slate-900 dark:text-white m-0">
                     Quick Weight Log
-                  </h3>
+                  </h2>
                 </div>
                 <p className="body-md text-slate-600 dark:text-zinc-400 text-xs m-0">
                   Log your weight to keep your progress charts and trends up to date.
                 </p>
 
                 {logSuccess && (
-                  <div className="p-2 text-xs rounded bg-green-950/40 border border-green-900 text-green-300">
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="p-2 text-xs rounded bg-green-950/40 border border-green-900 text-green-300"
+                  >
                     Weight saved!
                   </div>
                 )}
 
                 <form onSubmit={handleQuickWeightLog} className="space-y-4">
                   <div className="input-group">
-                    <label className="label-md text-xs text-slate-600 dark:text-zinc-400">
+                    <label
+                      htmlFor="dashboard-quick-weight"
+                      className="label-md text-xs text-slate-600 dark:text-zinc-400"
+                    >
                       Body Weight (kg)
                     </label>
                     <input
+                      id="dashboard-quick-weight"
                       type="number"
                       step="0.01"
                       required
@@ -671,10 +686,14 @@ function DashboardPage() {
                     />
                   </div>
                   <div className="input-group">
-                    <label className="label-md text-xs text-slate-600 dark:text-zinc-400">
+                    <label
+                      htmlFor="dashboard-quick-weight-notes"
+                      className="label-md text-xs text-slate-600 dark:text-zinc-400"
+                    >
                       Notes (optional)
                     </label>
                     <input
+                      id="dashboard-quick-weight-notes"
                       type="text"
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}

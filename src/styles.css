@@ -177,7 +177,7 @@ html.light {
   --inverse-primary: #4d7c0f;
   --secondary: #0f172a;
   --on-secondary: #ffffff;
-  --secondary-container: #0891b2;
+  --secondary-container: #0e7490;
   --on-secondary-container: #ffffff;
   --tertiary: #7f260b;
   --on-tertiary: #ffffff;
@@ -266,16 +266,16 @@ html.light .btn-primary:focus {
 }
 
 html.light .btn-secondary {
-  background-color: rgba(8, 145, 178, 0.08);
-  color: #0891b2;
-  border: 1.5px solid #0891b2;
+  background-color: rgba(14, 116, 144, 0.08);
+  color: #0e7490;
+  border: 1.5px solid #0e7490;
 }
 
 html.light .btn-secondary:hover,
 html.light .btn-secondary:focus {
-  background-color: rgba(8, 145, 178, 0.16);
-  color: #0e7490;
-  border-color: #0e7490;
+  background-color: rgba(14, 116, 144, 0.16);
+  color: #155e75;
+  border-color: #155e75;
 }
 
 html.light .btn-danger {
@@ -310,7 +310,7 @@ html.light .input-field:focus {
 }
 
 html.light .input-field::placeholder {
-  color: #94a3b8;
+  color: #64748b;
 }
 
 /* Light Mode Global Typography Rules */
@@ -496,8 +496,32 @@ body {
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   border: 1px solid transparent;
   font-family: inherit;
-  outline: none;
   line-height: 1.25;
+}
+
+:is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--primary-container);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 10000;
+  padding: 10px 16px;
+  border-radius: var(--rounded-md);
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus-visible {
+  top: 12px;
 }
 
 .btn-sm {
@@ -549,15 +573,15 @@ body {
 }
 
 .btn-danger {
-  background-color: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.35);
+  background-color: rgba(239, 68, 68, 0.14);
+  color: #f87171;
+  border: 1px solid rgba(248, 113, 113, 0.4);
 }
 
 .btn-danger:hover,
 .btn-danger:focus {
-  background-color: rgba(239, 68, 68, 0.22);
-  border-color: #ef4444;
+  background-color: rgba(239, 68, 68, 0.24);
+  border-color: #f87171;
   transform: translateY(-1px);
 }
 
@@ -641,7 +665,7 @@ body {
 
 .input-field::placeholder {
   color: var(--on-surface-variant);
-  opacity: 0.6;
+  opacity: 0.78;
 }
 
 /* Chips / Badges */
@@ -878,5 +902,16 @@ body {
   }
   .main-content {
     padding: var(--space-md);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

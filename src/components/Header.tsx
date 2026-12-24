@@ -85,9 +85,13 @@ export default function Header({
           to="/"
           className="flex items-center gap-2.5 group shrink-0"
           title="Kyber Fitness Home"
+          aria-label="Kyber Fitness Home"
         >
           <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-lime-500 to-cyan-500 dark:from-[#D4FF00] dark:to-[#00F0FF] p-[2px] shadow-[0_0_15px_rgba(212,255,0,0.35)] transition-transform group-hover:scale-105">
-            <div className="w-full h-full bg-slate-900 dark:bg-[#0A0D14] rounded-[10px] flex items-center justify-center font-black text-xs text-[#D4FF00]">
+            <div
+              aria-hidden="true"
+              className="w-full h-full bg-slate-900 dark:bg-[#0A0D14] rounded-[10px] flex items-center justify-center font-black text-xs text-[#D4FF00]"
+            >
               ⚡
             </div>
           </div>
@@ -95,13 +99,16 @@ export default function Header({
             <span className="font-display font-black text-lg tracking-tight text-slate-900 dark:text-white group-hover:text-slate-700 dark:group-hover:text-zinc-100 transition">
               KYBER
             </span>
-            <span className="text-lime-600 dark:text-[#D4FF00] font-black text-lg">.FIT</span>
+            <span className="text-lime-700 dark:text-[#D4FF00] font-black text-lg">.FIT</span>
           </div>
         </Link>
 
         {/* Center Links (Signed In) - visible on md+ */}
         <SignedIn>
-          <nav className="hidden md:flex items-center gap-1 bg-slate-100/90 dark:bg-white/[0.03] p-1 rounded-xl border border-slate-200 dark:border-white/5 text-xs font-semibold">
+          <nav
+            aria-label="Primary navigation"
+            className="hidden md:flex items-center gap-1 bg-slate-100/90 dark:bg-white/[0.03] p-1 rounded-xl border border-slate-200 dark:border-white/5 text-xs font-semibold"
+          >
             <Link
               to="/dashboard"
               className="px-3 py-1.5 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/5 transition"
@@ -172,7 +179,10 @@ export default function Header({
 
         {/* Center Links (Signed Out / Public) - visible on md+ */}
         <SignedOut>
-          <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600 dark:text-zinc-300">
+          <nav
+            aria-label="Primary navigation"
+            className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600 dark:text-zinc-300"
+          >
             <a
               href="#features"
               className="hover:text-lime-700 dark:hover:text-[#D4FF00] transition"
@@ -201,13 +211,22 @@ export default function Header({
           <SignedIn>
             <Link
               to="/notifications"
-              className="relative inline-flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 dark:bg-white/[0.04] hover:bg-slate-200/80 dark:hover:bg-white/[0.08] border border-slate-200 dark:border-white/5 text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition hover:-translate-y-0.5"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 dark:bg-white/[0.04] hover:bg-slate-200/80 dark:hover:bg-white/[0.08] border border-slate-200 dark:border-white/5 text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition hover:-translate-y-0.5"
               title="Notifications"
-              aria-label="Notifications"
+              aria-label={
+                receivedNotifications > 0
+                  ? `Notifications (${receivedNotifications} unread)`
+                  : 'Notifications'
+              }
             >
-              <span className="material-symbols-outlined text-lg">notifications</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-lg">
+                notifications
+              </span>
               {receivedNotifications > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-cyan-500 dark:bg-[#00F0FF] text-white dark:text-black text-[9px] font-black flex items-center justify-center shadow-[0_0_8px_#00F0FF]">
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-cyan-700 dark:bg-[#00F0FF] text-white dark:text-black text-[9px] font-black flex items-center justify-center shadow-[0_0_8px_#00F0FF]"
+                >
                   {receivedNotifications}
                 </span>
               )}
@@ -237,9 +256,11 @@ export default function Header({
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 dark:bg-white/[0.04] hover:bg-slate-200/80 dark:hover:bg-white/[0.08] border border-slate-200 dark:border-white/5 text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition hover:-translate-y-0.5"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
+            className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 dark:bg-white/[0.04] hover:bg-slate-200/80 dark:hover:bg-white/[0.08] border border-slate-200 dark:border-white/5 text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition hover:-translate-y-0.5"
           >
-            <span className="material-symbols-outlined text-xl">
+            <span aria-hidden="true" className="material-symbols-outlined text-xl">
               {mobileOpen ? 'close' : 'menu'}
             </span>
           </button>
@@ -256,7 +277,10 @@ export default function Header({
       />
 
       <aside
+        id="mobile-nav-drawer"
         aria-label="Mobile Navigation Drawer"
+        aria-hidden={!mobileOpen}
+        inert={!mobileOpen}
         className={`fixed top-0 right-0 bottom-0 z-50 w-72 sm:w-80 bg-white dark:bg-[#0C101A] border-l border-slate-200 dark:border-white/10 shadow-2xl p-6 flex flex-col justify-between transition-transform duration-300 ease-in-out md:hidden pb-[max(1.5rem,env(safe-area-inset-bottom))] ${
           mobileOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
@@ -270,26 +294,31 @@ export default function Header({
               className="flex items-center gap-2 group"
             >
               <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-lime-500 to-cyan-500 dark:from-[#D4FF00] dark:to-[#00F0FF] p-[2px] shadow-[0_0_15px_rgba(212,255,0,0.35)]">
-                <div className="w-full h-full bg-slate-900 dark:bg-[#0A0D14] rounded-[10px] flex items-center justify-center font-black text-xs text-[#D4FF00]">
+                <div
+                  aria-hidden="true"
+                  className="w-full h-full bg-slate-900 dark:bg-[#0A0D14] rounded-[10px] flex items-center justify-center font-black text-xs text-[#D4FF00]"
+                >
                   ⚡
                 </div>
               </div>
               <span className="font-display font-black text-lg tracking-tight text-slate-900 dark:text-white">
-                KYBER<span className="text-lime-600 dark:text-[#D4FF00]">.FIT</span>
+                KYBER<span className="text-lime-700 dark:text-[#D4FF00]">.FIT</span>
               </span>
             </Link>
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close mobile navigation"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 dark:bg-white/[0.04] hover:bg-slate-200 dark:hover:bg-white/10 text-slate-600 dark:text-zinc-300 transition"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 dark:bg-white/[0.04] hover:bg-slate-200 dark:hover:bg-white/10 text-slate-600 dark:text-zinc-300 transition"
             >
-              <span className="material-symbols-outlined text-lg">close</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-lg">
+                close
+              </span>
             </button>
           </div>
 
           {/* Navigation Links List */}
-          <nav className="flex flex-col gap-1">
+          <nav aria-label="Mobile navigation links" className="flex flex-col gap-1">
             <SignedIn>
               <Link
                 to="/dashboard"
@@ -300,7 +329,9 @@ export default function Header({
                     'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-lime-500/15 dark:bg-[#D4FF00]/15 text-lime-800 dark:text-[#D4FF00] border-l-2 border-lime-600 dark:border-[#D4FF00]',
                 }}
               >
-                <span className="material-symbols-outlined text-lg">dashboard</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-lg">
+                  dashboard
+                </span>
                 <span>Dashboard</span>
               </Link>
               <Link
@@ -312,7 +343,9 @@ export default function Header({
                     'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-lime-500/15 dark:bg-[#D4FF00]/15 text-lime-800 dark:text-[#D4FF00] border-l-2 border-lime-600 dark:border-[#D4FF00]',
                 }}
               >
-                <span className="material-symbols-outlined text-lg">fitness_center</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-lg">
+                  fitness_center
+                </span>
                 <span>Workouts</span>
               </Link>
               <Link
@@ -324,7 +357,9 @@ export default function Header({
                     'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-cyan-800 dark:text-[#00F0FF] bg-cyan-500/15 dark:bg-[#00F0FF]/15 border-l-2 border-cyan-600 dark:border-[#00F0FF]',
                 }}
               >
-                <span className="material-symbols-outlined text-lg">monitoring</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-lg">
+                  monitoring
+                </span>
                 <span>Health & Vitals</span>
               </Link>
 
@@ -339,7 +374,9 @@ export default function Header({
                         'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-cyan-800 dark:text-[#00F0FF] bg-cyan-500/15 dark:bg-[#00F0FF]/15 border-l-2 border-cyan-600 dark:border-[#00F0FF]',
                     }}
                   >
-                    <span className="material-symbols-outlined text-lg">groups</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-lg">
+                      groups
+                    </span>
                     <span>Client Roster</span>
                   </Link>
                   <Link
@@ -351,7 +388,9 @@ export default function Header({
                         'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-cyan-800 dark:text-[#00F0FF] bg-cyan-500/15 dark:bg-[#00F0FF]/15 border-l-2 border-cyan-600 dark:border-[#00F0FF]',
                     }}
                   >
-                    <span className="material-symbols-outlined text-lg">splitscreen</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-lg">
+                      splitscreen
+                    </span>
                     <span>Workout Programs</span>
                   </Link>
                 </>
@@ -365,7 +404,9 @@ export default function Header({
                       'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-cyan-800 dark:text-[#00F0FF] bg-cyan-500/15 dark:bg-[#00F0FF]/15 border-l-2 border-cyan-600 dark:border-[#00F0FF]',
                   }}
                 >
-                  <span className="material-symbols-outlined text-lg">badge</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-lg">
+                    badge
+                  </span>
                   <span>My Trainers</span>
                 </Link>
               ) : null}
@@ -382,11 +423,13 @@ export default function Header({
                 }}
               >
                 <span className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-lg">notifications</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-lg">
+                    notifications
+                  </span>
                   <span>Notifications</span>
                 </span>
                 {receivedNotifications > 0 && (
-                  <span className="rounded-full bg-cyan-500 dark:bg-[#00F0FF] px-2 py-0.5 text-[10px] font-black text-white dark:text-black">
+                  <span className="rounded-full bg-cyan-700 dark:bg-[#00F0FF] px-2 py-0.5 text-[10px] font-black text-white dark:text-black">
                     {receivedNotifications}
                   </span>
                 )}
@@ -401,7 +444,9 @@ export default function Header({
                     'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-950 dark:text-white bg-slate-100 dark:bg-white/10',
                 }}
               >
-                <span className="material-symbols-outlined text-lg">settings</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-lg">
+                  settings
+                </span>
                 <span>Settings</span>
               </Link>
             </SignedIn>
@@ -412,7 +457,9 @@ export default function Header({
                 onClick={() => setMobileOpen(false)}
                 className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04] transition"
               >
-                <span className="material-symbols-outlined text-lg">bolt</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-lg">
+                  bolt
+                </span>
                 <span>Features</span>
               </a>
               <a
@@ -420,7 +467,9 @@ export default function Header({
                 onClick={() => setMobileOpen(false)}
                 className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04] transition"
               >
-                <span className="material-symbols-outlined text-lg">sports</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-lg">
+                  sports
+                </span>
                 <span>Coaching</span>
               </a>
               <a
@@ -428,7 +477,9 @@ export default function Header({
                 onClick={() => setMobileOpen(false)}
                 className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04] transition"
               >
-                <span className="material-symbols-outlined text-lg">trending_up</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-lg">
+                  trending_up
+                </span>
                 <span>Progress</span>
               </a>
 
@@ -472,7 +523,7 @@ export default function Header({
             </div>
           </SignedIn>
           <SignedOut>
-            <p className="text-[10px] text-slate-400 dark:text-zinc-500 m-0 text-center font-mono">
+            <p className="text-[10px] text-slate-600 dark:text-zinc-400 m-0 text-center font-mono">
               KYBER FITNESS © 2026
             </p>
           </SignedOut>

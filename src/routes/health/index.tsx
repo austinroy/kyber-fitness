@@ -233,8 +233,15 @@ function HealthDashboardPage() {
 
   if (!isLoaded || (profileLoading && metricsHistory.length === 0)) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center min-h-[50vh]">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary-container)]"></div>
+      <div
+        role="status"
+        aria-live="polite"
+        className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center min-h-[50vh]"
+      >
+        <div
+          aria-hidden="true"
+          className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary-container)]"
+        ></div>
         <p className="body-md text-[var(--on-surface-variant)] mt-4">Loading your health data…</p>
       </div>
     )
@@ -335,12 +342,15 @@ function HealthDashboardPage() {
       <div className="card space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h3 className="headline-md text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <span className="material-symbols-outlined text-[var(--secondary-container)]">
+            <h2 className="headline-md text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="material-symbols-outlined text-[var(--secondary-container)]"
+              >
                 trending_up
               </span>
               Progress Over Time
-            </h3>
+            </h2>
             <p className="body-md text-[var(--on-surface-variant)] text-xs mt-0.5">
               From {chronologicalData[0].date} to{' '}
               {chronologicalData[chronologicalData.length - 1].date}
@@ -366,6 +376,8 @@ function HealthDashboardPage() {
 
         <div className="relative overflow-x-auto">
           <svg
+            role="img"
+            aria-label={`${getMetricLabel(activeMetric)} trend from ${chronologicalData[0].date} to ${chronologicalData[chronologicalData.length - 1].date}. Peak ${maxVal.toFixed(1)} ${getMetricUnit(activeMetric)}, low ${minVal.toFixed(1)} ${getMetricUnit(activeMetric)}.`}
             viewBox={`0 0 ${svgWidth} ${svgHeight}`}
             className="w-full min-w-[500px] h-auto overflow-visible select-none"
           >
@@ -486,10 +498,14 @@ function HealthDashboardPage() {
         {/* Dynamic selectors for Trainer client review */}
         {isTrainer && (
           <div className="input-group min-w-[200px]">
-            <label className="label-md text-xs text-[var(--on-surface-variant)]">
+            <label
+              htmlFor="health-viewing-client"
+              className="label-md text-xs text-[var(--on-surface-variant)]"
+            >
               Viewing stats for
             </label>
             <select
+              id="health-viewing-client"
               value={selectedClientId}
               onChange={(e) => setSelectedClientId(e.target.value)}
               className="input-field bg-[var(--surface-container-lowest)] text-slate-900 dark:text-white text-xs w-full py-2"
@@ -506,8 +522,15 @@ function HealthDashboardPage() {
       </div>
 
       {/* Tabs configuration */}
-      <div className="flex border-b border-[var(--line)] gap-2 overflow-x-auto pb-px">
+      <div
+        role="tablist"
+        aria-label="Health metric categories"
+        className="flex border-b border-[var(--line)] gap-2 overflow-x-auto pb-px"
+      >
         <button
+          type="button"
+          role="tab"
+          aria-selected={activeMetric === 'weight'}
           onClick={() => setActiveMetric('weight')}
           className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 flex items-center gap-2 transition-all whitespace-nowrap rounded-t-md ${
             activeMetric === 'weight'
@@ -515,10 +538,15 @@ function HealthDashboardPage() {
               : 'border-transparent text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-[var(--link-bg-hover)]'
           }`}
         >
-          <span className="material-symbols-outlined text-sm">scale</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-sm">
+            scale
+          </span>
           Body Weight
         </button>
         <button
+          type="button"
+          role="tab"
+          aria-selected={activeMetric === 'body_fat'}
           onClick={() => setActiveMetric('body_fat')}
           className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 flex items-center gap-2 transition-all whitespace-nowrap rounded-t-md ${
             activeMetric === 'body_fat'
@@ -526,10 +554,15 @@ function HealthDashboardPage() {
               : 'border-transparent text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-[var(--link-bg-hover)]'
           }`}
         >
-          <span className="material-symbols-outlined text-sm">percent</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-sm">
+            percent
+          </span>
           Body Fat
         </button>
         <button
+          type="button"
+          role="tab"
+          aria-selected={activeMetric === 'resting_hr'}
           onClick={() => setActiveMetric('resting_hr')}
           className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 flex items-center gap-2 transition-all whitespace-nowrap rounded-t-md ${
             activeMetric === 'resting_hr'
@@ -537,7 +570,9 @@ function HealthDashboardPage() {
               : 'border-transparent text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-[var(--link-bg-hover)]'
           }`}
         >
-          <span className="material-symbols-outlined text-sm">favorite</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-sm">
+            favorite
+          </span>
           Resting HR
         </button>
       </div>
@@ -594,6 +629,7 @@ function HealthDashboardPage() {
                             <input
                               type="number"
                               step="0.01"
+                              aria-label={`Edit ${getMetricLabel(activeMetric)} value`}
                               value={editValue}
                               onChange={(event) => setEditValue(event.target.value)}
                               className="input-field w-28 py-1 text-xs"
@@ -613,6 +649,7 @@ function HealthDashboardPage() {
                         <td className="py-3 text-[var(--on-surface-variant)] max-w-[240px]">
                           {editingMetricId === m.id ? (
                             <input
+                              aria-label="Edit entry notes"
                               value={editNotes}
                               onChange={(event) => setEditNotes(event.target.value)}
                               className="input-field w-full py-1 text-xs"
@@ -674,24 +711,34 @@ function HealthDashboardPage() {
         {/* Right column: Log Sync Input Form */}
         <div className="lg:col-span-1 space-y-6">
           <div className="card space-y-4">
-            <h3 className="headline-md text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <span className="material-symbols-outlined text-lime-700 dark:text-[#D4FF00]">
+            <h2 className="headline-md text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="material-symbols-outlined text-lime-700 dark:text-[#D4FF00]"
+              >
                 add_box
               </span>
               Log Entry
-            </h3>
+            </h2>
             <p className="body-md text-[var(--on-surface-variant)] text-xs">
               Add a new measurement to keep your progress chart up to date.
             </p>
 
             {successMsg && (
-              <div className="p-3 text-xs rounded bg-green-950/40 border border-green-900 text-green-300">
+              <div
+                role="status"
+                aria-live="polite"
+                className="p-3 text-xs rounded bg-green-950/40 border border-green-900 text-green-300"
+              >
                 {successMsg}
               </div>
             )}
 
             {errorMsg && (
-              <div className="p-3 text-xs rounded bg-red-950/40 border border-red-900 text-red-300">
+              <div
+                role="alert"
+                className="p-3 text-xs rounded bg-red-950/40 border border-red-900 text-red-300"
+              >
                 {errorMsg}
               </div>
             )}
@@ -700,10 +747,14 @@ function HealthDashboardPage() {
               {/* Trainer Designated logging target client selection */}
               {isTrainer && (
                 <div className="input-group">
-                  <label className="label-md text-xs text-[var(--on-surface-variant)]">
+                  <label
+                    htmlFor="health-log-client"
+                    className="label-md text-xs text-[var(--on-surface-variant)]"
+                  >
                     Log for
                   </label>
                   <select
+                    id="health-log-client"
                     value={logForClientId}
                     onChange={(e) => setLogForClientId(e.target.value)}
                     className="input-field w-full py-2"
@@ -719,11 +770,15 @@ function HealthDashboardPage() {
               )}
 
               <div className="input-group">
-                <label className="label-md text-xs text-[var(--on-surface-variant)]">
+                <label
+                  htmlFor="health-metric-value"
+                  className="label-md text-xs text-[var(--on-surface-variant)]"
+                >
                   {getMetricLabel(activeMetric)} ({getMetricUnit(activeMetric)})
                 </label>
                 <div className="relative">
                   <input
+                    id="health-metric-value"
                     type="number"
                     step="0.01"
                     required
@@ -732,15 +787,24 @@ function HealthDashboardPage() {
                     placeholder={`e.g. ${activeMetric === 'resting_hr' ? '60' : activeMetric === 'body_fat' ? '12.5' : '75.0'}`}
                     className="input-field w-full pr-12"
                   />
-                  <div className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--on-surface-variant)] text-xs font-bold font-sans">
+                  <div
+                    aria-hidden="true"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--on-surface-variant)] text-xs font-bold font-sans"
+                  >
                     {getMetricUnit(activeMetric)}
                   </div>
                 </div>
               </div>
 
               <div className="input-group">
-                <label className="label-md text-xs text-[var(--on-surface-variant)]">Notes</label>
+                <label
+                  htmlFor="health-metric-notes"
+                  className="label-md text-xs text-[var(--on-surface-variant)]"
+                >
+                  Notes
+                </label>
                 <textarea
+                  id="health-metric-notes"
                   value={logNotes}
                   onChange={(e) => setLogNotes(e.target.value)}
                   placeholder="e.g. Morning weigh-in, fasted"

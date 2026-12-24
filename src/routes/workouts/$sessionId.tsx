@@ -132,8 +132,15 @@ function WorkoutSessionDetailPage() {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center min-h-[50vh]">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary-container)]"></div>
+      <div
+        role="status"
+        aria-live="polite"
+        className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center min-h-[50vh]"
+      >
+        <div
+          aria-hidden="true"
+          className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary-container)]"
+        ></div>
         <p className="body-md text-[var(--on-surface-variant)] mt-4">Loading workout details...</p>
       </div>
     )
@@ -180,12 +187,14 @@ function WorkoutSessionDetailPage() {
             Edit Exercises & Sets
           </Link>
           <button
+            type="button"
             className="btn btn-secondary text-xs py-1.5 px-3"
             onClick={() => setIsEditing((value) => !value)}
           >
             {isEditing ? 'Close Quick Edit' : 'Quick Edit Details'}
           </button>
           <button
+            type="button"
             className="btn btn-danger text-xs py-1.5 px-3"
             disabled={saving}
             onClick={handleDelete}
@@ -196,12 +205,19 @@ function WorkoutSessionDetailPage() {
       </div>
 
       {successMsg && (
-        <div className="p-3 text-xs rounded bg-green-950/40 border border-green-900 text-green-300">
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-3 text-xs rounded bg-green-950/40 border border-green-900 text-green-300"
+        >
           {successMsg}
         </div>
       )}
       {errorMsg && (
-        <div className="p-3 text-xs rounded bg-red-950/40 border border-red-900 text-red-300">
+        <div
+          role="alert"
+          className="p-3 text-xs rounded bg-red-950/40 border border-red-900 text-red-300"
+        >
           {errorMsg}
         </div>
       )}
@@ -209,16 +225,28 @@ function WorkoutSessionDetailPage() {
       {isEditing && (
         <form onSubmit={handleSave} className="card grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="input-group md:col-span-2">
-            <label className="label-md text-xs text-[var(--on-surface-variant)]">Title</label>
+            <label
+              htmlFor="session-edit-title"
+              className="label-md text-xs text-[var(--on-surface-variant)]"
+            >
+              Title
+            </label>
             <input
+              id="session-edit-title"
               className="input-field"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
           </div>
           <div className="input-group">
-            <label className="label-md text-xs text-[var(--on-surface-variant)]">Date</label>
+            <label
+              htmlFor="session-edit-date"
+              className="label-md text-xs text-[var(--on-surface-variant)]"
+            >
+              Date
+            </label>
             <input
+              id="session-edit-date"
               className="input-field"
               type="date"
               value={sessionDate}
@@ -226,8 +254,14 @@ function WorkoutSessionDetailPage() {
             />
           </div>
           <div className="input-group">
-            <label className="label-md text-xs text-[var(--on-surface-variant)]">Duration</label>
+            <label
+              htmlFor="session-edit-duration"
+              className="label-md text-xs text-[var(--on-surface-variant)]"
+            >
+              Duration
+            </label>
             <input
+              id="session-edit-duration"
               className="input-field"
               type="number"
               value={durationMinutes}
@@ -235,22 +269,38 @@ function WorkoutSessionDetailPage() {
             />
           </div>
           <div className="input-group md:col-span-2">
-            <label className="label-md text-xs text-[var(--on-surface-variant)]">Location</label>
+            <label
+              htmlFor="session-edit-location"
+              className="label-md text-xs text-[var(--on-surface-variant)]"
+            >
+              Location
+            </label>
             <input
+              id="session-edit-location"
               className="input-field"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
             />
           </div>
           <div className="input-group md:col-span-2">
-            <label className="label-md text-xs text-[var(--on-surface-variant)]">Notes</label>
+            <label
+              htmlFor="session-edit-notes"
+              className="label-md text-xs text-[var(--on-surface-variant)]"
+            >
+              Notes
+            </label>
             <textarea
+              id="session-edit-notes"
               className="input-field min-h-[90px]"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />
           </div>
-          <button className="btn btn-primary text-xs py-2 md:col-span-2" disabled={saving}>
+          <button
+            type="submit"
+            className="btn btn-primary text-xs py-2 md:col-span-2"
+            disabled={saving}
+          >
             {saving ? 'Saving...' : 'Save Changes'}
           </button>
         </form>
