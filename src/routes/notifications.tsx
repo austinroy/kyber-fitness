@@ -94,7 +94,7 @@ function NotificationsPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex rounded-md border border-white/10 overflow-hidden">
+          <div className="flex rounded-md border border-slate-200 dark:border-white/10 overflow-hidden">
             {(['all', 'unread'] as const).map((mode) => (
               <button
                 key={mode}
@@ -102,8 +102,8 @@ function NotificationsPage() {
                 onClick={() => setFilter(mode)}
                 className={`px-4 py-2 text-xs font-bold uppercase ${
                   filter === mode
-                    ? 'bg-[var(--secondary-container)] text-black'
-                    : 'bg-white/5 text-[var(--on-surface-variant)] hover:text-white'
+                    ? 'bg-[var(--secondary-container)] text-white dark:text-black'
+                    : 'bg-slate-100 dark:bg-white/5 text-[var(--on-surface-variant)] hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {mode}
@@ -123,11 +123,13 @@ function NotificationsPage() {
       )}
 
       {notifications.length === 0 ? (
-        <div className="card text-center py-16 border-dashed border-white/10 bg-white/[0.01] max-w-2xl mx-auto">
+        <div className="card text-center py-16 border-dashed border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.01] max-w-2xl mx-auto">
           <span className="material-symbols-outlined text-[var(--secondary-container)] text-5xl mb-4">
             notifications
           </span>
-          <h3 className="headline-lg font-black text-white text-xl">All caught up</h3>
+          <h3 className="headline-lg font-black text-slate-900 dark:text-white text-xl">
+            All caught up
+          </h3>
           <p className="body-md text-[var(--on-surface-variant)] text-sm max-w-md mx-auto mt-2">
             New invites, assigned workouts, and notifications will show up here.
           </p>
@@ -139,8 +141,8 @@ function NotificationsPage() {
               key={item.id}
               className={`card p-5 border ${
                 item.readAt
-                  ? 'border-white/5 bg-white/[0.02]'
-                  : 'border-[var(--secondary-container)] bg-[rgba(0,238,252,0.03)]'
+                  ? 'border-slate-200 dark:border-white/5 bg-white dark:bg-white/[0.02]'
+                  : 'border-[var(--secondary-container)] bg-cyan-500/5 dark:bg-[rgba(0,238,252,0.03)]'
               }`}
             >
               <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
@@ -151,7 +153,9 @@ function NotificationsPage() {
                       {new Date(item.createdAt).toLocaleString()}
                     </span>
                   </div>
-                  <h3 className="headline-md text-white font-black text-lg m-0">{item.title}</h3>
+                  <h3 className="headline-md text-slate-900 dark:text-white font-black text-lg m-0">
+                    {item.title}
+                  </h3>
                   <p className="body-md text-[var(--on-surface-variant)] text-sm m-0">
                     {item.body}
                   </p>

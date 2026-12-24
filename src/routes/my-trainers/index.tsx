@@ -145,13 +145,13 @@ function MyTrainersPage() {
             {pendingInvitations.map((inv) => (
               <div
                 key={inv.id}
-                className="card relative overflow-hidden border-[var(--primary-container)] space-y-4 bg-white/[0.02]"
+                className="card relative overflow-hidden border-[var(--primary-container)] space-y-4 bg-slate-50/50 dark:bg-white/[0.02]"
               >
                 {/* Header info */}
                 <div className="flex flex-wrap justify-between items-start gap-4">
                   <div>
                     <span className="chip chip-cyan text-[8px] mb-1">INVITATION</span>
-                    <h3 className="headline-md font-bold text-white text-base m-0">
+                    <h3 className="headline-md font-bold text-slate-900 dark:text-white text-base m-0">
                       {inv.trainer.name}
                     </h3>
                     <p className="body-md text-[var(--on-surface-variant)] text-xs m-0">
@@ -179,34 +179,34 @@ function MyTrainersPage() {
                 </div>
 
                 {/* Trainer Profile Overview */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-white/5 pt-4 text-xs">
-                  <div className="p-3 bg-white/[0.01] border border-white/5 rounded">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-slate-200 dark:border-white/5 pt-4 text-xs">
+                  <div className="p-3 bg-slate-50 dark:bg-white/[0.01] border border-slate-200 dark:border-white/5 rounded">
                     <span className="text-[var(--on-surface-variant)] block">Coaching Brand</span>
-                    <span className="text-white font-bold block mt-1">
+                    <span className="text-slate-900 dark:text-white font-bold block mt-1">
                       {inv.trainerProfile.businessName || 'Elite Performance'}
                     </span>
                   </div>
-                  <div className="p-3 bg-white/[0.01] border border-white/5 rounded">
+                  <div className="p-3 bg-slate-50 dark:bg-white/[0.01] border border-slate-200 dark:border-white/5 rounded">
                     <span className="text-[var(--on-surface-variant)] block">
                       Primary Specialization
                     </span>
-                    <span className="text-white font-bold block mt-1">
+                    <span className="text-slate-900 dark:text-white font-bold block mt-1">
                       {inv.trainerProfile.specialization || 'General Fitness'}
                     </span>
                   </div>
-                  <div className="p-3 bg-white/[0.01] border border-white/5 rounded">
+                  <div className="p-3 bg-slate-50 dark:bg-white/[0.01] border border-slate-200 dark:border-white/5 rounded">
                     <span className="text-[var(--on-surface-variant)] block">
                       Professional Experience
                     </span>
-                    <span className="text-white font-bold block mt-1">
+                    <span className="text-slate-900 dark:text-white font-bold block mt-1">
                       {inv.trainerProfile.yearsExperience || 0} years
                     </span>
                   </div>
                 </div>
 
                 {inv.trainerProfile.bio && (
-                  <p className="body-md text-[var(--on-surface-variant)] text-xs leading-relaxed border-t border-white/5 pt-3 mb-0">
-                    <span className="text-white font-bold">Trainer Bio: </span>"
+                  <p className="body-md text-[var(--on-surface-variant)] text-xs leading-relaxed border-t border-slate-200 dark:border-white/5 pt-3 mb-0">
+                    <span className="text-slate-900 dark:text-white font-bold">Trainer Bio: </span>"
                     {inv.trainerProfile.bio}"
                   </p>
                 )}
@@ -218,7 +218,7 @@ function MyTrainersPage() {
 
       {/* Active Authorized Trainers Section */}
       <div className="space-y-4">
-        <h2 className="headline-md text-lg font-black text-white flex items-center gap-2">
+        <h2 className="headline-md text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
           <span className="material-symbols-outlined text-[var(--secondary-container)]">
             verified_user
           </span>
@@ -227,9 +227,11 @@ function MyTrainersPage() {
 
         {activeTrainers.length === 0 ? (
           <div className="card text-center py-16 border-dashed space-y-4">
-            <span className="material-symbols-outlined text-white/10 text-5xl">sports</span>
+            <span className="material-symbols-outlined text-slate-300 dark:text-white/10 text-5xl">
+              sports
+            </span>
             <div>
-              <h4 className="headline-md font-bold text-white/50 text-sm">
+              <h4 className="headline-md font-bold text-slate-500 dark:text-white/50 text-sm">
                 You haven't connected with a trainer yet
               </h4>
               <p className="body-md text-[var(--on-surface-variant)] text-xs mt-1.5 max-w-md mx-auto leading-relaxed">
@@ -237,7 +239,7 @@ function MyTrainersPage() {
                 your progress. Give your trainer this email address so they can invite you:
               </p>
             </div>
-            <div className="inline-block px-4 py-2 bg-white/[0.03] border border-white/5 rounded font-mono text-xs text-white">
+            <div className="inline-block px-4 py-2 bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/5 rounded font-mono text-xs text-slate-900 dark:text-white">
               {dbUser?.email}
             </div>
             <p className="text-[10px] text-[var(--on-surface-variant)] uppercase tracking-wider">
@@ -249,7 +251,7 @@ function MyTrainersPage() {
             {activeTrainers.map((con) => (
               <div
                 key={con.id}
-                className="card relative overflow-hidden space-y-4 bg-white/[0.01] hover:bg-white/[0.02] border-white/5 transition-all"
+                className="card relative overflow-hidden space-y-4 bg-white dark:bg-white/[0.01] hover:bg-slate-50/50 dark:hover:bg-white/[0.02] border-slate-200 dark:border-white/5 transition-all"
               >
                 {/* Visual accent line */}
                 <div className="absolute top-0 left-0 w-1 h-full bg-[var(--primary-container)]"></div>
@@ -257,7 +259,7 @@ function MyTrainersPage() {
                 <div className="flex flex-wrap justify-between items-start gap-4 pl-2">
                   <div>
                     <span className="chip chip-cyan text-[8px] mb-1.5">ACTIVE</span>
-                    <h3 className="headline-md font-bold text-white text-base m-0">
+                    <h3 className="headline-md font-bold text-slate-900 dark:text-white text-base m-0">
                       {con.trainer.name}
                     </h3>
                     <p className="body-md text-[var(--on-surface-variant)] text-xs m-0 mt-0.5">
@@ -269,7 +271,7 @@ function MyTrainersPage() {
                     <span className="text-[10px] text-[var(--on-surface-variant)] block">
                       Connected on
                     </span>
-                    <span className="text-white text-xs font-semibold block mt-0.5">
+                    <span className="text-slate-900 dark:text-white text-xs font-semibold block mt-0.5">
                       {new Date(con.createdAt).toLocaleDateString(undefined, {
                         dateStyle: 'medium',
                       })}
@@ -278,30 +280,31 @@ function MyTrainersPage() {
                 </div>
 
                 {/* Trainer parameters */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-white/5 pt-4 text-xs pl-2">
-                  <div className="p-3 bg-white/[0.01] border border-white/5 rounded">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-slate-200 dark:border-white/5 pt-4 text-xs pl-2">
+                  <div className="p-3 bg-slate-50 dark:bg-white/[0.01] border border-slate-200 dark:border-white/5 rounded">
                     <span className="text-[var(--on-surface-variant)] block">Gym or Studio</span>
-                    <span className="text-white font-bold block mt-1">
+                    <span className="text-slate-900 dark:text-white font-bold block mt-1">
                       {con.trainerProfile.businessName || 'Independent'}
                     </span>
                   </div>
-                  <div className="p-3 bg-white/[0.01] border border-white/5 rounded">
+                  <div className="p-3 bg-slate-50 dark:bg-white/[0.01] border border-slate-200 dark:border-white/5 rounded">
                     <span className="text-[var(--on-surface-variant)] block">Specialization</span>
-                    <span className="text-white font-bold block mt-1">
+                    <span className="text-slate-900 dark:text-white font-bold block mt-1">
                       {con.trainerProfile.specialization || 'General Fitness'}
                     </span>
                   </div>
-                  <div className="p-3 bg-white/[0.01] border border-white/5 rounded">
+                  <div className="p-3 bg-slate-50 dark:bg-white/[0.01] border border-slate-200 dark:border-white/5 rounded">
                     <span className="text-[var(--on-surface-variant)] block">Experience</span>
-                    <span className="text-white font-bold block mt-1">
+                    <span className="text-slate-900 dark:text-white font-bold block mt-1">
                       {con.trainerProfile.yearsExperience || 0} years
                     </span>
                   </div>
                 </div>
 
                 {con.trainerProfile.bio && (
-                  <p className="body-md text-[var(--on-surface-variant)] text-xs leading-relaxed border-t border-white/5 pt-3 pl-2 mb-0">
-                    <span className="text-white font-bold">Bio: </span>"{con.trainerProfile.bio}"
+                  <p className="body-md text-[var(--on-surface-variant)] text-xs leading-relaxed border-t border-slate-200 dark:border-white/5 pt-3 pl-2 mb-0">
+                    <span className="text-slate-900 dark:text-white font-bold">Bio: </span>"
+                    {con.trainerProfile.bio}"
                   </p>
                 )}
 
@@ -311,7 +314,7 @@ function MyTrainersPage() {
                     verified
                   </span>
                   <div>
-                    <span className="text-white font-bold block uppercase tracking-wider mb-0.5">
+                    <span className="text-slate-900 dark:text-white font-bold block uppercase tracking-wider mb-0.5">
                       What this trainer can do
                     </span>
                     This trainer can assign workout plans, log sessions, and record health metrics

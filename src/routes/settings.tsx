@@ -201,9 +201,11 @@ function SettingsPage() {
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Base Details Card */}
         <div className="card space-y-4">
-          <div className="flex items-center gap-2 border-b border-white/5 pb-2">
+          <div className="flex items-center gap-2 border-b border-slate-200 dark:border-white/5 pb-2">
             <span className="material-symbols-outlined text-[var(--primary-container)]">badge</span>
-            <h3 className="headline-md text-lg font-bold text-white">Profile Information</h3>
+            <h3 className="headline-md text-lg font-bold text-slate-900 dark:text-white">
+              Profile Information
+            </h3>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -226,7 +228,7 @@ function SettingsPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 disabled
-                className="input-field bg-white/[0.02] text-white/40 border-white/5 cursor-not-allowed"
+                className="input-field bg-slate-100 dark:bg-white/[0.02] text-slate-500 dark:text-white/40 border-slate-200 dark:border-white/5 cursor-not-allowed"
               />
             </div>
           </div>
@@ -236,11 +238,13 @@ function SettingsPage() {
         {!isTrainer ? (
           /* Athlete Bio Metrics Card */
           <div className="card space-y-4">
-            <div className="flex items-center gap-2 border-b border-white/5 pb-2">
+            <div className="flex items-center gap-2 border-b border-slate-200 dark:border-white/5 pb-2">
               <span className="material-symbols-outlined text-[var(--primary-container)]">
                 fitness_center
               </span>
-              <h3 className="headline-md text-lg font-bold text-white">About You</h3>
+              <h3 className="headline-md text-lg font-bold text-slate-900 dark:text-white">
+                About You
+              </h3>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -253,7 +257,7 @@ function SettingsPage() {
                 <select
                   value={gender}
                   onChange={(e) => setGender(e.target.value)}
-                  className="input-field bg-[var(--surface-container-lowest)] text-white"
+                  className="input-field bg-[var(--surface-container-lowest)] text-slate-900 dark:text-white"
                 >
                   <option value="">Select Gender</option>
                   <option value="male">Male</option>
@@ -281,7 +285,7 @@ function SettingsPage() {
                 <select
                   value={activity}
                   onChange={(e) => setActivity(e.target.value)}
-                  className="input-field bg-[var(--surface-container-lowest)] text-white"
+                  className="input-field bg-[var(--surface-container-lowest)] text-slate-900 dark:text-white"
                 >
                   <option value="sedentary">Sedentary (Little/no exercise)</option>
                   <option value="light">Lightly Active (1-3 days/week)</option>
@@ -317,11 +321,13 @@ function SettingsPage() {
         ) : (
           /* Trainer Credentials Card */
           <div className="card space-y-4">
-            <div className="flex items-center gap-2 border-b border-white/5 pb-2">
+            <div className="flex items-center gap-2 border-b border-slate-200 dark:border-white/5 pb-2">
               <span className="material-symbols-outlined text-[var(--secondary-container)]">
                 sports
               </span>
-              <h3 className="headline-md text-lg font-bold text-white">Coaching Details</h3>
+              <h3 className="headline-md text-lg font-bold text-slate-900 dark:text-white">
+                Coaching Details
+              </h3>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -376,12 +382,14 @@ function SettingsPage() {
 
         {/* Appearance & Navigation Layout Card */}
         <div className="card space-y-4">
-          <div className="flex items-center justify-between border-b border-white/5 pb-2">
+          <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/5 pb-2">
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-[var(--secondary-container)]">
                 dashboard_customize
               </span>
-              <h3 className="headline-md text-lg font-bold text-white">Navigation Style</h3>
+              <h3 className="headline-md text-lg font-bold text-slate-900 dark:text-white">
+                Navigation Style
+              </h3>
             </div>
           </div>
 
@@ -396,20 +404,22 @@ function SettingsPage() {
               onClick={() => handleNavLayoutChange('floating')}
               className={`p-4 rounded-2xl border text-left transition-all ${
                 navLayout === 'floating'
-                  ? 'border-[#D4FF00] bg-[#D4FF00]/10 shadow-[0_0_20px_rgba(212,255,0,0.15)]'
-                  : 'border-white/10 bg-white/[0.02] hover:bg-white/[0.05]'
+                  ? 'border-lime-600 dark:border-[#D4FF00] bg-lime-500/10 dark:bg-[#D4FF00]/10 shadow-[0_0_20px_rgba(132,204,22,0.12)] dark:shadow-[0_0_20px_rgba(212,255,0,0.15)]'
+                  : 'border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02] hover:bg-slate-100 dark:hover:bg-white/[0.05]'
               }`}
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-white">Floating Island</span>
+                <span className="text-xs font-bold text-slate-900 dark:text-white">
+                  Floating Island
+                </span>
                 {navLayout === 'floating' && (
-                  <span className="w-2 h-2 rounded-full bg-[#D4FF00] shadow-[0_0_8px_#D4FF00]"></span>
+                  <span className="w-2 h-2 rounded-full bg-lime-600 dark:bg-[#D4FF00] shadow-[0_0_8px_#65a30d] dark:shadow-[0_0_8px_#D4FF00]"></span>
                 )}
               </div>
-              <p className="text-[11px] text-zinc-400 leading-relaxed">
+              <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
                 Glass capsule floating at top of screen with mobile bottom dock.
               </p>
-              <span className="mt-3 inline-block text-[9px] font-mono px-2 py-0.5 rounded bg-[#D4FF00]/15 text-[#D4FF00] font-bold">
+              <span className="mt-3 inline-block text-[9px] font-mono px-2 py-0.5 rounded bg-lime-500/15 dark:bg-[#D4FF00]/15 text-lime-800 dark:text-[#D4FF00] font-bold">
                 DEFAULT
               </span>
             </button>
@@ -420,20 +430,22 @@ function SettingsPage() {
               onClick={() => handleNavLayoutChange('full-bleed')}
               className={`p-4 rounded-2xl border text-left transition-all ${
                 navLayout === 'full-bleed'
-                  ? 'border-[#00F0FF] bg-[#00F0FF]/10 shadow-[0_0_20px_rgba(0,240,255,0.15)]'
-                  : 'border-white/10 bg-white/[0.02] hover:bg-white/[0.05]'
+                  ? 'border-cyan-600 dark:border-[#00F0FF] bg-cyan-500/10 dark:bg-[#00F0FF]/10 shadow-[0_0_20px_rgba(8,145,178,0.12)] dark:shadow-[0_0_20px_rgba(0,240,255,0.15)]'
+                  : 'border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02] hover:bg-slate-100 dark:hover:bg-white/[0.05]'
               }`}
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-white">Full-Bleed Top Bar</span>
+                <span className="text-xs font-bold text-slate-900 dark:text-white">
+                  Full-Bleed Top Bar
+                </span>
                 {navLayout === 'full-bleed' && (
-                  <span className="w-2 h-2 rounded-full bg-[#00F0FF] shadow-[0_0_8px_#00F0FF]"></span>
+                  <span className="w-2 h-2 rounded-full bg-cyan-600 dark:bg-[#00F0FF] shadow-[0_0_8px_#0891b2] dark:shadow-[0_0_8px_#00F0FF]"></span>
                 )}
               </div>
-              <p className="text-[11px] text-zinc-400 leading-relaxed">
+              <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
                 Edge-to-edge sticky top navigation bar across the viewport.
               </p>
-              <span className="mt-3 inline-block text-[9px] font-mono px-2 py-0.5 rounded bg-white/10 text-zinc-300 font-bold">
+              <span className="mt-3 inline-block text-[9px] font-mono px-2 py-0.5 rounded bg-slate-200/80 dark:bg-white/10 text-slate-700 dark:text-zinc-300 font-bold">
                 CLASSIC
               </span>
             </button>
@@ -444,20 +456,22 @@ function SettingsPage() {
               onClick={() => handleNavLayoutChange('sidebar')}
               className={`p-4 rounded-2xl border text-left transition-all ${
                 navLayout === 'sidebar'
-                  ? 'border-emerald-400 bg-emerald-500/10 shadow-[0_0_20px_rgba(16,185,129,0.15)]'
-                  : 'border-white/10 bg-white/[0.02] hover:bg-white/[0.05]'
+                  ? 'border-emerald-600 dark:border-emerald-400 bg-emerald-500/10 shadow-[0_0_20px_rgba(16,185,129,0.15)]'
+                  : 'border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02] hover:bg-slate-100 dark:hover:bg-white/[0.05]'
               }`}
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-white">Left Sidebar Rail</span>
+                <span className="text-xs font-bold text-slate-900 dark:text-white">
+                  Left Sidebar Rail
+                </span>
                 {navLayout === 'sidebar' && (
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10B981]"></span>
+                  <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400 shadow-[0_0_8px_#10B981]"></span>
                 )}
               </div>
-              <p className="text-[11px] text-zinc-400 leading-relaxed">
+              <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
                 Dedicated desktop left navigation rail with sticky links.
               </p>
-              <span className="mt-3 inline-block text-[9px] font-mono px-2 py-0.5 rounded bg-white/10 text-zinc-300 font-bold">
+              <span className="mt-3 inline-block text-[9px] font-mono px-2 py-0.5 rounded bg-slate-200/80 dark:bg-white/10 text-slate-700 dark:text-zinc-300 font-bold">
                 DESKTOP RAIL
               </span>
             </button>

@@ -477,17 +477,139 @@ export const createCustomExercise = createServerFn({ method: 'POST' })
     const auth = await requireAuthUser()
     const userId = auth.userId
 
+    const normalizedName = data.name.trim()
+    if (!normalizedName) {
+      throw new Error('Exercise name is required.')
+    }
+
+    // Prevent saving duplicate exercise names (against global defaults or user's custom exercises)
+    const existingList = await db
+      .select()
+      .from(exercises)
+      .where(or(eq(exercises.isGlobal, 1), eq(exercises.createdByUserId, userId)))
+
+    const duplicate = existingList.find(
+      (ex) => ex.name.trim().toLowerCase() === normalizedName.toLowerCase(),
+    )
+    if (duplicate) {
+      throw new Error(`An exercise named "${duplicate.name}" already exists.`)
+    }
+
     const id = generateId('ex')
     await db.insert(exercises).values({
       id,
-      name: data.name,
+      name: normalizedName,
       category: data.category,
       defaultUnit: data.defaultUnit,
       createdByUserId: userId,
       isGlobal: 0,
     })
 
-    return { success: true, exerciseId: id }
+    return {
+      success: true,
+      exerciseId: id,
+      exercise: {
+        id,
+        name: normalizedName,
+        category: data.category,
+        defaultUnit: data.defaultUnit,
+        createdByUserId: userId,
+        isGlobal: 0,
+      },
+    }
+  })
+
+// 4b. Update Custom Exercise
+export const updateCustomExercise = createServerFn({ method: 'POST' })
+  .validator(
+    (data: { exerciseId: string; name: string; category: string; defaultUnit: string }) => data,
+  )
+  .handler(async ({ data }) => {
+    const auth = await requireAuthUser()
+    const userId = auth.userId
+
+    const normalizedName = data.name.trim()
+    if (!normalizedName) {
+      throw new Error('Exercise name is required.')
+    }
+
+    const existingRows = await db
+      .select()
+      .from(exercises)
+      .where(eq(exercises.id, data.exerciseId))
+      .limit(1)
+
+    if (existingRows.length === 0) {
+      throw new Error('Exercise not found.')
+    }
+
+    const target = existingRows[0]
+    if (target.isGlobal === 1 || target.createdByUserId !== userId) {
+      throw new Error('You can only edit custom exercises that you created.')
+    }
+
+    const visibleList = await db
+      .select()
+      .from(exercises)
+      .where(or(eq(exercises.isGlobal, 1), eq(exercises.createdByUserId, userId)))
+
+    const duplicate = visibleList.find(
+      (ex) =>
+        ex.id !== data.exerciseId && ex.name.trim().toLowerCase() === normalizedName.toLowerCase(),
+    )
+    if (duplicate) {
+      throw new Error(`An exercise named "${duplicate.name}" already exists.`)
+    }
+
+    await db
+      .update(exercises)
+      .set({
+        name: normalizedName,
+        category: data.category,
+        defaultUnit: data.defaultUnit,
+      })
+      .where(and(eq(exercises.id, data.exerciseId), eq(exercises.createdByUserId, userId)))
+
+    return {
+      success: true,
+      exercise: {
+        id: data.exerciseId,
+        name: normalizedName,
+        category: data.category,
+        defaultUnit: data.defaultUnit,
+        createdByUserId: userId,
+        isGlobal: 0,
+      },
+    }
+  })
+
+// 4c. Delete Custom Exercise
+export const deleteCustomExercise = createServerFn({ method: 'POST' })
+  .validator((data: { exerciseId: string }) => data)
+  .handler(async ({ data }) => {
+    const auth = await requireAuthUser()
+    const userId = auth.userId
+
+    const existingRows = await db
+      .select()
+      .from(exercises)
+      .where(eq(exercises.id, data.exerciseId))
+      .limit(1)
+
+    if (existingRows.length === 0) {
+      throw new Error('Exercise not found.')
+    }
+
+    const target = existingRows[0]
+    if (target.isGlobal === 1 || target.createdByUserId !== userId) {
+      throw new Error('You can only delete custom exercises that you created.')
+    }
+
+    await db
+      .delete(exercises)
+      .where(and(eq(exercises.id, data.exerciseId), eq(exercises.createdByUserId, userId)))
+
+    return { success: true, exerciseId: data.exerciseId }
   })
 
 // Helper: Check if a trainer is permitted to act on behalf of a client
@@ -666,6 +788,95 @@ export const saveWorkoutSession = createServerFn({ method: 'POST' })
       }
 
       assignment = assignments[0]
+    }
+
+    const normalizedTitle = data.title.trim()
+    if (!normalizedTitle) {
+      throw new Error('Workout title is required.')
+    }
+
+    const seenSessionExerciseIds = new Set<string>()
+    for (const ex of data.exercises) {
+      if (seenSessionExerciseIds.has(ex.exerciseId)) {
+        throw new Error(
+          'Duplicate exercises cannot be saved in the same workout. Add additional sets to the existing exercise instead.',
+        )
+      }
+      seenSessionExerciseIds.add(ex.exerciseId)
+    }
+
+    // Prevent saving duplicate workout sessions on the same date for the same user
+    const existingSameDaySessions = await db
+      .select()
+      .from(workoutSessions)
+      .where(
+        and(
+          eq(workoutSessions.userId, targetUserId),
+          eq(workoutSessions.sessionDate, data.sessionDate),
+        ),
+      )
+
+    const buildExerciseSignature = (
+      exs: Array<{
+        exerciseId: string
+        notes?: string | null
+        sets: Array<{
+          reps?: number | null
+          weight?: number | null
+          durationSeconds?: number | null
+          distance?: number | null
+          restSeconds?: number | null
+          intensity?: string | null
+          notes?: string | null
+        }>
+      }>,
+    ) =>
+      JSON.stringify(
+        exs.map((ex) => ({
+          exerciseId: ex.exerciseId,
+          notes: (ex.notes || '').trim(),
+          sets: ex.sets.map((s) => ({
+            reps: s.reps ?? null,
+            weight: s.weight ?? null,
+            durationSeconds: s.durationSeconds ?? null,
+            distance: s.distance ?? null,
+            restSeconds: s.restSeconds ?? null,
+            intensity: (s.intensity || '').trim(),
+            notes: (s.notes || '').trim(),
+          })),
+        })),
+      )
+
+    const incomingSig = buildExerciseSignature(data.exercises)
+
+    for (const candidate of existingSameDaySessions) {
+      if (candidate.title.trim().toLowerCase() === normalizedTitle.toLowerCase()) {
+        const candExs = await db
+          .select()
+          .from(sessionExercises)
+          .where(eq(sessionExercises.workoutSessionId, candidate.id))
+          .orderBy(sessionExercises.orderIndex)
+
+        const candExsWithSets = []
+        for (const cEx of candExs) {
+          const cSets = await db
+            .select()
+            .from(exerciseSets)
+            .where(eq(exerciseSets.sessionExerciseId, cEx.id))
+            .orderBy(exerciseSets.setNumber)
+          candExsWithSets.push({
+            exerciseId: cEx.exerciseId,
+            notes: cEx.notes,
+            sets: cSets,
+          })
+        }
+
+        if (buildExerciseSignature(candExsWithSets) === incomingSig) {
+          throw new Error(
+            `A duplicate workout "${normalizedTitle}" with the same exercises and sets already exists on ${data.sessionDate}. Please edit the existing workout instead.`,
+          )
+        }
+      }
     }
 
     const sessionId = generateId('sess')
@@ -909,6 +1120,96 @@ export const updateWorkoutSession = createServerFn({ method: 'POST' })
       }
     } else if (session.userId !== currentUserId) {
       throw new Error('Unauthorized workout session update.')
+    }
+
+    const normalizedTitle = data.title.trim()
+    if (!normalizedTitle) {
+      throw new Error('Workout title is required.')
+    }
+
+    const seenSessionExerciseIds = new Set<string>()
+    for (const ex of data.exercises) {
+      if (seenSessionExerciseIds.has(ex.exerciseId)) {
+        throw new Error(
+          'Duplicate exercises cannot be saved in the same workout. Add additional sets to the existing exercise instead.',
+        )
+      }
+      seenSessionExerciseIds.add(ex.exerciseId)
+    }
+
+    // Prevent updating a workout into a duplicate of another existing workout on the same date
+    const existingSameDaySessions = await db
+      .select()
+      .from(workoutSessions)
+      .where(
+        and(
+          eq(workoutSessions.userId, targetUserId),
+          eq(workoutSessions.sessionDate, data.sessionDate),
+        ),
+      )
+
+    const buildUpdateSignature = (
+      exs: Array<{
+        exerciseId: string
+        notes?: string | null
+        sets: Array<{
+          reps?: number | null
+          weight?: number | null
+          durationSeconds?: number | null
+          distance?: number | null
+          restSeconds?: number | null
+          intensity?: string | null
+          notes?: string | null
+        }>
+      }>,
+    ) =>
+      JSON.stringify(
+        exs.map((ex) => ({
+          exerciseId: ex.exerciseId,
+          notes: (ex.notes || '').trim(),
+          sets: ex.sets.map((s) => ({
+            reps: s.reps ?? null,
+            weight: s.weight ?? null,
+            durationSeconds: s.durationSeconds ?? null,
+            distance: s.distance ?? null,
+            restSeconds: s.restSeconds ?? null,
+            intensity: (s.intensity || '').trim(),
+            notes: (s.notes || '').trim(),
+          })),
+        })),
+      )
+
+    const incomingSig = buildUpdateSignature(data.exercises)
+
+    for (const candidate of existingSameDaySessions) {
+      if (candidate.id === data.sessionId) continue
+      if (candidate.title.trim().toLowerCase() === normalizedTitle.toLowerCase()) {
+        const candExs = await db
+          .select()
+          .from(sessionExercises)
+          .where(eq(sessionExercises.workoutSessionId, candidate.id))
+          .orderBy(sessionExercises.orderIndex)
+
+        const candExsWithSets = []
+        for (const cEx of candExs) {
+          const cSets = await db
+            .select()
+            .from(exerciseSets)
+            .where(eq(exerciseSets.sessionExerciseId, cEx.id))
+            .orderBy(exerciseSets.setNumber)
+          candExsWithSets.push({
+            exerciseId: cEx.exerciseId,
+            notes: cEx.notes,
+            sets: cSets,
+          })
+        }
+
+        if (buildUpdateSignature(candExsWithSets) === incomingSig) {
+          throw new Error(
+            `Another workout "${normalizedTitle}" with identical exercises and sets already exists on ${data.sessionDate}.`,
+          )
+        }
+      }
     }
 
     await db.transaction(async (tx) => {
@@ -1658,6 +1959,16 @@ export const saveWorkoutProgram = createServerFn({ method: 'POST' })
 
     const isEdit = !!data.programId
     const programId = data.programId || generateId('prog')
+
+    const seenProgramExerciseIds = new Set<string>()
+    for (const ex of data.exercises) {
+      if (seenProgramExerciseIds.has(ex.exerciseId)) {
+        throw new Error(
+          'Duplicate exercises cannot be saved in the same program template. Add additional sets to the existing exercise instead.',
+        )
+      }
+      seenProgramExerciseIds.add(ex.exerciseId)
+    }
 
     if (isEdit) {
       const existing = await db

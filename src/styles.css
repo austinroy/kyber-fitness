@@ -152,7 +152,7 @@
 html.light {
   color-scheme: light;
   /* Cyber Frost Theme */
-  --volt: #3f6212;
+  --volt: #4d7c0f;
   --cyan: #0891b2;
 
   --surface: #ffffff;
@@ -172,9 +172,9 @@ html.light {
   --surface-tint: #4d7c0f;
   --primary: #0f172a;
   --on-primary: #ffffff;
-  --primary-container: #d4ff00;
-  --on-primary-container: #000000;
-  --inverse-primary: #3f6212;
+  --primary-container: #4d7c0f;
+  --on-primary-container: #ffffff;
+  --inverse-primary: #4d7c0f;
   --secondary: #0f172a;
   --on-secondary: #ffffff;
   --secondary-container: #0891b2;
@@ -187,9 +187,9 @@ html.light {
   --on-error: #ffffff;
   --error-container: #ffdad6;
   --on-error-container: #410002;
-  --primary-fixed: #d4ff00;
-  --primary-fixed-dim: #c3f400;
-  --on-primary-fixed: #000000;
+  --primary-fixed: #3f6212;
+  --primary-fixed-dim: #365314;
+  --on-primary-fixed: #ffffff;
   --on-primary-fixed-variant: #303f00;
   --secondary-fixed: #7df4ff;
   --secondary-fixed-dim: #00dbe9;
@@ -250,6 +250,19 @@ html.light .badge-cyan {
   background-color: rgba(6, 182, 212, 0.12);
   color: #0e7490;
   border: 1px solid rgba(6, 182, 212, 0.35);
+}
+
+html.light .btn-primary {
+  background-color: #d4ff00;
+  color: #000000;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+html.light .btn-primary:hover,
+html.light .btn-primary:focus {
+  background-color: #c3f400;
+  color: #000000;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
 html.light .btn-secondary {
@@ -319,6 +332,52 @@ html.light
 html.light .card:not(.dark-surface):not([data-theme='dark']) p.text-zinc-400,
 html.light .card:not(.dark-surface):not([data-theme='dark']) p.text-zinc-300 {
   color: #475569;
+}
+
+/* Light mode overrides for alert banners & status boxes */
+html.light .bg-green-950\/40,
+html.light .bg-green-950\/10 {
+  background-color: #f0fdf4 !important;
+  border-color: #bbf7d0 !important;
+  color: #15803d !important;
+}
+
+html.light .bg-emerald-950\/40 {
+  background-color: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+  color: #047857 !important;
+}
+
+html.light .bg-red-950\/40,
+html.light .bg-red-950\/20,
+html.light .bg-red-950\/10 {
+  background-color: #fef2f2 !important;
+  border-color: #fecaca !important;
+  color: #b91c1c !important;
+}
+
+/* Light mode table & card content text-white fixes */
+html.light .card:not(.dark-surface):not([data-theme='dark']) td.text-white,
+html.light .card:not(.dark-surface):not([data-theme='dark']) span.text-white,
+html.light .card:not(.dark-surface):not([data-theme='dark']) p.text-white {
+  color: #0f172a;
+}
+
+html.light .card:not(.dark-surface):not([data-theme='dark']) td.text-white\/50,
+html.light .card:not(.dark-surface):not([data-theme='dark']) span.text-white\/40,
+html.light .card:not(.dark-surface):not([data-theme='dark']) span.text-white\/50 {
+  color: #64748b;
+}
+
+html.light .card:not(.dark-surface):not([data-theme='dark']) td.text-white\/70,
+html.light .card:not(.dark-surface):not([data-theme='dark']) span.text-white\/70 {
+  color: #475569;
+}
+
+/* Light mode icon container overrides */
+html.light .icon-badge-lime {
+  background-color: rgba(132, 204, 22, 0.16);
+  color: #4d7c0f;
 }
 
 html.dark {

@@ -5,6 +5,8 @@ import {
   getCurrentUserProfile,
   getExercisesList,
   createCustomExercise,
+  updateCustomExercise,
+  deleteCustomExercise,
   saveWorkoutProgram,
   getWorkoutProgramDetails,
 } from '../../lib/actions'
@@ -45,9 +47,12 @@ function ProgramBuilderPage() {
   // Search & custom exercise states
   const [searchQuery, setSearchQuery] = useState('')
   const [showCustomModal, setShowCustomModal] = useState(false)
+  const [editingCustomExerciseId, setEditingCustomExerciseId] = useState<string | null>(null)
   const [customName, setCustomName] = useState('')
   const [customCategory, setCustomCategory] = useState('strength')
   const [customUnit, setCustomUnit] = useState('kg')
+  const [customModalError, setCustomModalError] = useState('')
+  const [customSaving, setCustomSaving] = useState(false)
 
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -117,6 +122,12 @@ function ProgramBuilderPage() {
   }, [isLoaded, isSignedIn, programId])
 
   const handleAddExercise = (ex: ExerciseRecord) => {
+    const alreadyAdded = addedExercises.some((item) => item.exerciseId === ex.id)
+    if (alreadyAdded) {
+      setError(`"${ex.name}" is already in this program. Add sets to the existing exercise card.`)
+      return
+    }
+    setError('')
     const newEx: ExerciseInput = {
       exerciseId: ex.id,
       name: ex.name,
@@ -140,6 +151,43 @@ function ProgramBuilderPage() {
     }
     setAddedExercises([...addedExercises, newEx])
     setSearchQuery('')
+  }
+
+  const handleOpenCreateCustomModal = () => {
+    setEditingCustomExerciseId(null)
+    setCustomName('')
+    setCustomCategory('strength')
+    setCustomUnit('kg')
+    setCustomModalError('')
+    setShowCustomModal(true)
+  }
+
+  const handleOpenEditCustomModal = (ex: ExerciseRecord) => {
+    setEditingCustomExerciseId(ex.id)
+    setCustomName(ex.name)
+    setCustomCategory(ex.category || 'strength')
+    setCustomUnit(ex.defaultUnit || 'kg')
+    setCustomModalError('')
+    setShowCustomModal(true)
+  }
+
+  const handleDeleteCustomExercise = async (ex: ExerciseRecord) => {
+    if (!window.confirm(`Delete custom exercise "${ex.name}"?`)) return
+
+    try {
+      const res = await deleteCustomExercise({ data: { exerciseId: ex.id } })
+      if (res && res.success) {
+        setExercisesList((prev) => prev.filter((item) => item.id !== ex.id))
+        setAddedExercises((prev) =>
+          prev
+            .filter((item) => item.exerciseId !== ex.id)
+            .map((item, idx) => ({ ...item, orderIndex: idx })),
+        )
+      }
+    } catch (err: unknown) {
+      console.error(err)
+      setError(err instanceof Error ? err.message : 'Could not delete custom exercise.')
+    }
   }
 
   const handleRemoveExercise = (idx: number) => {
@@ -213,30 +261,73 @@ function ProgramBuilderPage() {
 
   const handleCreateCustomExercise = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!customName) return
+    const trimmedName = customName.trim()
+    if (!trimmedName || customSaving) return
+
+    setCustomSaving(true)
+    setCustomModalError('')
 
     try {
-      const res = await createCustomExercise({
-        data: {
-          name: customName,
-          category: customCategory,
-          defaultUnit: customUnit,
-        },
-      })
-      if (res && res.success) {
-        const newEx = {
-          id: res.exerciseId,
-          name: customName,
-          category: customCategory,
-          defaultUnit: customUnit,
+      if (editingCustomExerciseId) {
+        const res = await updateCustomExercise({
+          data: {
+            exerciseId: editingCustomExerciseId,
+            name: trimmedName,
+            category: customCategory,
+            defaultUnit: customUnit,
+          },
+        })
+        if (res && res.success) {
+          const updatedEx: ExerciseRecord = res.exercise
+          setExercisesList((prev) =>
+            prev.map((item) => (item.id === editingCustomExerciseId ? updatedEx : item)),
+          )
+          setAddedExercises((prev) =>
+            prev.map((item) =>
+              item.exerciseId === editingCustomExerciseId
+                ? {
+                    ...item,
+                    name: updatedEx.name,
+                    category: updatedEx.category,
+                    defaultUnit: updatedEx.defaultUnit || 'kg',
+                  }
+                : item,
+            ),
+          )
+          setCustomName('')
+          setEditingCustomExerciseId(null)
+          setShowCustomModal(false)
         }
-        setExercisesList([newEx, ...exercisesList])
-        handleAddExercise(newEx)
-        setCustomName('')
-        setShowCustomModal(false)
+      } else {
+        const res = await createCustomExercise({
+          data: {
+            name: trimmedName,
+            category: customCategory,
+            defaultUnit: customUnit,
+          },
+        })
+        if (res && res.success) {
+          const newEx: ExerciseRecord = res.exercise || {
+            id: res.exerciseId,
+            name: trimmedName,
+            category: customCategory,
+            defaultUnit: customUnit,
+            isGlobal: 0,
+          }
+          setExercisesList([newEx, ...exercisesList])
+          handleAddExercise(newEx)
+          setCustomName('')
+          setEditingCustomExerciseId(null)
+          setShowCustomModal(false)
+        }
       }
-    } catch (err) {
+    } catch (err: unknown) {
       console.error(err)
+      setCustomModalError(
+        err instanceof Error ? err.message : 'Failed to save custom exercise.',
+      )
+    } finally {
+      setCustomSaving(false)
     }
   }
 
@@ -357,27 +448,67 @@ function ProgramBuilderPage() {
             </div>
 
             <div className="max-h-[300px] overflow-y-auto space-y-2 pr-1 custom-scrollbar">
-              {filteredExercises.map((ex) => (
-                <div
-                  key={ex.id}
-                  className="flex justify-between items-center p-3 rounded-md bg-slate-50 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors border border-slate-200 dark:border-white/5"
-                >
-                  <div>
-                    <p className="body-md font-bold text-slate-900 dark:text-white text-sm m-0">
-                      {ex.name}
-                    </p>
-                    <span className="text-[10px] text-[var(--on-surface-variant)] capitalize">
-                      {ex.category} • Default {ex.defaultUnit || 'kg'}
-                    </span>
-                  </div>
-                  <button
-                    onClick={() => handleAddExercise(ex)}
-                    className="btn py-1 px-2.5 text-xs bg-[var(--primary-container)]/10 hover:bg-[var(--primary-container)]/20 text-[var(--primary-container)] border border-[var(--primary-container)]/20 rounded-md flex items-center"
+              {filteredExercises.map((ex) => {
+                const isAlreadyInProgram = addedExercises.some((item) => item.exerciseId === ex.id)
+                const isCustom = ex.isGlobal === 0 || Boolean(ex.createdByUserId)
+                return (
+                  <div
+                    key={ex.id}
+                    className={`flex justify-between items-center gap-2 p-3 rounded-md transition-colors border ${
+                      isAlreadyInProgram
+                        ? 'bg-lime-500/5 dark:bg-[#D4FF00]/5 border-lime-600/30 dark:border-[#D4FF00]/30'
+                        : 'bg-slate-50 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 border-slate-200 dark:border-white/5'
+                    }`}
                   >
-                    <span className="material-symbols-outlined text-sm">add</span>
-                  </button>
-                </div>
-              ))}
+                    <div className="min-w-0 flex-1">
+                      <p className="body-md font-bold text-slate-900 dark:text-white text-sm m-0 truncate">
+                        {ex.name}
+                      </p>
+                      <span className="text-[10px] text-[var(--on-surface-variant)] capitalize">
+                        {ex.category} • Default {ex.defaultUnit || 'kg'}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      {isCustom && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditCustomModal(ex)}
+                            className="p-1.5 rounded hover:bg-slate-200 dark:hover:bg-white/10 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition"
+                            title="Edit custom exercise"
+                            aria-label={`Edit ${ex.name}`}
+                          >
+                            <span className="material-symbols-outlined text-sm">edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteCustomExercise(ex)}
+                            className="p-1.5 rounded hover:bg-red-500/10 text-slate-400 dark:text-zinc-500 hover:text-red-500 transition"
+                            title="Delete custom exercise"
+                            aria-label={`Delete ${ex.name}`}
+                          >
+                            <span className="material-symbols-outlined text-sm">delete</span>
+                          </button>
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        disabled={isAlreadyInProgram}
+                        onClick={() => handleAddExercise(ex)}
+                        className={`btn py-1 px-2.5 text-xs rounded-md flex items-center ${
+                          isAlreadyInProgram
+                            ? 'bg-slate-200 dark:bg-white/5 text-slate-500 dark:text-zinc-500 cursor-not-allowed'
+                            : 'bg-[var(--primary-container)]/10 hover:bg-[var(--primary-container)]/20 text-[var(--primary-container)] border border-[var(--primary-container)]/20'
+                        }`}
+                      >
+                        <span className="material-symbols-outlined text-sm">
+                          {isAlreadyInProgram ? 'check' : 'add'}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                )
+              })}
               {filteredExercises.length === 0 && (
                 <p className="body-md text-[var(--on-surface-variant)] text-xs text-center py-4">
                   No matching exercises found.
@@ -387,7 +518,8 @@ function ProgramBuilderPage() {
 
             <div className="border-t border-slate-200 dark:border-white/5 pt-4">
               <button
-                onClick={() => setShowCustomModal(true)}
+                type="button"
+                onClick={handleOpenCreateCustomModal}
                 className="btn btn-secondary w-full py-2 flex items-center justify-center gap-2 text-xs"
               >
                 <span className="material-symbols-outlined text-sm">add_circle</span>
@@ -477,13 +609,55 @@ function ProgramBuilderPage() {
 
                   <div className="flex justify-between items-start gap-4 mb-4">
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="chip py-0.5 px-2 text-[10px] bg-slate-100 dark:bg-white/10 text-slate-800 dark:text-white font-bold">
                           {exIdx + 1}
                         </span>
-                        <h4 className="headline-md text-slate-900 dark:text-white font-black text-lg m-0 uppercase tracking-tight">
-                          {ex.name}
-                        </h4>
+                        <select
+                          aria-label={`Change exercise ${exIdx + 1}`}
+                          value={ex.exerciseId}
+                          onChange={(e) => {
+                            const nextId = e.target.value
+                            if (
+                              addedExercises.some(
+                                (item, idx) => idx !== exIdx && item.exerciseId === nextId,
+                              )
+                            ) {
+                              setError('That exercise is already included in this program.')
+                              return
+                            }
+                            const found = exercisesList.find((item) => item.id === nextId)
+                            if (!found) return
+                            setError('')
+                            const updated = [...addedExercises]
+                            updated[exIdx] = {
+                              ...updated[exIdx],
+                              exerciseId: found.id,
+                              name: found.name,
+                              category: found.category,
+                              defaultUnit: found.defaultUnit || 'kg',
+                            }
+                            setAddedExercises(updated)
+                          }}
+                          className="headline-md text-slate-900 dark:text-white font-black text-base sm:text-lg m-0 uppercase tracking-tight bg-transparent border border-transparent hover:border-slate-200 dark:hover:border-white/10 rounded px-1.5 py-0.5 cursor-pointer focus:outline-none focus:border-[var(--secondary-container)]"
+                        >
+                          {exercisesList.map((optionEx) => {
+                            const usedElsewhere = addedExercises.some(
+                              (item, idx) => idx !== exIdx && item.exerciseId === optionEx.id,
+                            )
+                            return (
+                              <option
+                                key={optionEx.id}
+                                value={optionEx.id}
+                                disabled={usedElsewhere}
+                                className="bg-white dark:bg-[#111622] text-slate-900 dark:text-white normal-case"
+                              >
+                                {optionEx.name}
+                                {usedElsewhere ? ' (Already added)' : ''}
+                              </option>
+                            )
+                          })}
+                        </select>
                         <span className="chip chip-cyan py-0.5 px-2 text-[9px] uppercase font-semibold">
                           {ex.category}
                         </span>
@@ -707,17 +881,27 @@ function ProgramBuilderPage() {
             <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/5 pb-3">
               <h3 className="headline-md text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <span className="material-symbols-outlined text-[var(--primary-container)]">
-                  add_box
+                  {editingCustomExerciseId ? 'edit' : 'add_box'}
                 </span>
-                Create Custom Exercise
+                {editingCustomExerciseId ? 'Edit Custom Exercise' : 'Create Custom Exercise'}
               </h3>
               <button
-                onClick={() => setShowCustomModal(false)}
+                onClick={() => {
+                  setShowCustomModal(false)
+                  setEditingCustomExerciseId(null)
+                  setCustomModalError('')
+                }}
                 className="text-slate-500 dark:text-[var(--on-surface-variant)] hover:text-slate-900 dark:hover:text-white"
               >
                 <span className="material-symbols-outlined">close</span>
               </button>
             </div>
+
+            {customModalError && (
+              <div className="p-3 rounded-md bg-red-950/40 border border-red-900 text-red-300 text-xs">
+                {customModalError}
+              </div>
+            )}
 
             <form onSubmit={handleCreateCustomExercise} className="space-y-4">
               <div className="input-group">
@@ -769,13 +953,25 @@ function ProgramBuilderPage() {
               <div className="flex gap-3 justify-end pt-2 border-t border-slate-200 dark:border-white/5">
                 <button
                   type="button"
-                  onClick={() => setShowCustomModal(false)}
+                  onClick={() => {
+                    setShowCustomModal(false)
+                    setEditingCustomExerciseId(null)
+                    setCustomModalError('')
+                  }}
                   className="btn btn-secondary py-1.5 px-4 text-xs"
                 >
                   Cancel
                 </button>
-                <button type="submit" className="btn btn-primary py-1.5 px-4 text-xs">
-                  Create & Add
+                <button
+                  type="submit"
+                  disabled={customSaving}
+                  className={`btn btn-primary py-1.5 px-4 text-xs ${customSaving ? 'btn-disabled' : ''}`}
+                >
+                  {customSaving
+                    ? 'Saving...'
+                    : editingCustomExerciseId
+                      ? 'Save Changes'
+                      : 'Create & Add'}
                 </button>
               </div>
             </form>

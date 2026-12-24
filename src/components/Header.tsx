@@ -155,18 +155,18 @@ export default function Header({
                   Programs
                 </Link>
               </>
-            ) : (
+            ) : dbUser ? (
               <Link
-                to="/programs"
+                to="/my-trainers"
                 className="px-3 py-1.5 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/5 transition"
                 activeProps={{
                   className:
                     'px-3 py-1.5 rounded-lg bg-[#00F0FF] text-black font-extrabold shadow-sm',
                 }}
               >
-                My Plans
+                Trainers
               </Link>
-            )}
+            ) : null}
           </nav>
         </SignedIn>
 
@@ -355,34 +355,20 @@ export default function Header({
                     <span>Workout Programs</span>
                   </Link>
                 </>
-              ) : (
-                <>
-                  <Link
-                    to="/programs"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04] transition"
-                    activeProps={{
-                      className:
-                        'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-cyan-800 dark:text-[#00F0FF] bg-cyan-500/15 dark:bg-[#00F0FF]/15 border-l-2 border-cyan-600 dark:border-[#00F0FF]',
-                    }}
-                  >
-                    <span className="material-symbols-outlined text-lg">splitscreen</span>
-                    <span>My Programs</span>
-                  </Link>
-                  <Link
-                    to="/my-trainers"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04] transition"
-                    activeProps={{
-                      className:
-                        'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-cyan-800 dark:text-[#00F0FF] bg-cyan-500/15 dark:bg-[#00F0FF]/15 border-l-2 border-cyan-600 dark:border-[#00F0FF]',
-                    }}
-                  >
-                    <span className="material-symbols-outlined text-lg">badge</span>
-                    <span>My Coaches</span>
-                  </Link>
-                </>
-              )}
+              ) : dbUser ? (
+                <Link
+                  to="/my-trainers"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04] transition"
+                  activeProps={{
+                    className:
+                      'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-cyan-800 dark:text-[#00F0FF] bg-cyan-500/15 dark:bg-[#00F0FF]/15 border-l-2 border-cyan-600 dark:border-[#00F0FF]',
+                  }}
+                >
+                  <span className="material-symbols-outlined text-lg">badge</span>
+                  <span>My Trainers</span>
+                </Link>
+              ) : null}
 
               <div className="my-2 border-t border-slate-200 dark:border-white/10" />
 
