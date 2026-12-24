@@ -131,14 +131,16 @@ function OnboardingPage() {
             onClick={() => setRole('individual')}
             className={`p-4 rounded-md text-left flex flex-col gap-2 transition-all ${
               role === 'individual'
-                ? 'bg-white/[0.04] border border-[var(--primary-container)]'
-                : 'bg-transparent border border-white/5 opacity-60 hover:opacity-100'
+                ? 'bg-lime-500/10 dark:bg-white/[0.04] border border-[var(--primary-container)]'
+                : 'bg-transparent border border-slate-200 dark:border-white/5 opacity-60 hover:opacity-100'
             }`}
           >
             <span className="material-symbols-outlined text-[var(--primary-container)] text-3xl">
               fitness_center
             </span>
-            <span className="font-bold text-white text-base">Athlete / Individual</span>
+            <span className="font-bold text-slate-900 dark:text-white text-base">
+              Athlete / Individual
+            </span>
             <span className="text-xs text-[var(--on-surface-variant)]">
               I want to log my personal workouts and track my health data.
             </span>
@@ -149,14 +151,16 @@ function OnboardingPage() {
             onClick={() => setRole('trainer')}
             className={`p-4 rounded-md text-left flex flex-col gap-2 transition-all ${
               role === 'trainer'
-                ? 'bg-white/[0.04] border border-[var(--secondary-container)]'
-                : 'bg-transparent border border-white/5 opacity-60 hover:opacity-100'
+                ? 'bg-cyan-500/10 dark:bg-white/[0.04] border border-[var(--secondary-container)]'
+                : 'bg-transparent border border-slate-200 dark:border-white/5 opacity-60 hover:opacity-100'
             }`}
           >
             <span className="material-symbols-outlined text-[var(--secondary-container)] text-3xl">
               sports
             </span>
-            <span className="font-bold text-white text-base">Trainer / Coach</span>
+            <span className="font-bold text-slate-900 dark:text-white text-base">
+              Trainer / Coach
+            </span>
             <span className="text-xs text-[var(--on-surface-variant)]">
               I want to manage client files, assign workouts, and track progress.
             </span>
@@ -165,7 +169,7 @@ function OnboardingPage() {
 
         {/* Base Details Card */}
         <div className="card space-y-4">
-          <h3 className="headline-md text-lg font-bold border-b border-white/5 pb-2">
+          <h3 className="headline-md text-lg font-bold border-b border-slate-200 dark:border-white/5 pb-2">
             Basic Information
           </h3>
 
@@ -189,7 +193,7 @@ function OnboardingPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 disabled
-                className="input-field bg-white/[0.02] text-white/50 cursor-not-allowed"
+                className="input-field bg-slate-100 dark:bg-white/[0.02] text-slate-500 dark:text-white/50 cursor-not-allowed"
               />
             </div>
           </div>
@@ -198,7 +202,7 @@ function OnboardingPage() {
         {/* Conditional Cards */}
         {role === 'individual' ? (
           <div className="card space-y-4">
-            <h3 className="headline-md text-lg font-bold border-b border-white/5 pb-2 text-[var(--primary-container)]">
+            <h3 className="headline-md text-lg font-bold border-b border-slate-200 dark:border-white/5 pb-2 text-[var(--primary-container)]">
               About You
             </h3>
 
@@ -212,7 +216,7 @@ function OnboardingPage() {
                 <select
                   value={gender}
                   onChange={(e) => setGender(e.target.value)}
-                  className="input-field bg-[var(--surface-container-lowest)] text-white"
+                  className="input-field bg-[var(--surface-container-lowest)] text-slate-900 dark:text-white"
                 >
                   <option value="">Select Gender</option>
                   <option value="male">Male</option>
@@ -240,7 +244,7 @@ function OnboardingPage() {
                 <select
                   value={activity}
                   onChange={(e) => setActivity(e.target.value)}
-                  className="input-field bg-[var(--surface-container-lowest)] text-white"
+                  className="input-field bg-[var(--surface-container-lowest)] text-slate-900 dark:text-white"
                 >
                   <option value="sedentary">Sedentary (Little/no exercise)</option>
                   <option value="light">Lightly Active (1-3 days/week)</option>

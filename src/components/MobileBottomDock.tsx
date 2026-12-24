@@ -17,7 +17,9 @@ export default function MobileBottomDock({
       aria-label="Mobile Navigation Dock"
       className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-white/95 dark:bg-[#0D1018]/92 backdrop-blur-xl border-t border-slate-200 dark:border-white/10 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-10px_25px_rgba(0,0,0,0.06)] dark:shadow-[0_-10px_35px_rgba(0,0,0,0.6)]"
     >
-      <div className="max-w-md mx-auto grid grid-cols-5 items-center text-center">
+      <div
+        className={`max-w-md mx-auto grid ${dbUser ? 'grid-cols-5' : 'grid-cols-4'} items-center text-center`}
+      >
         {/* 1. Dashboard */}
         <Link
           to="/dashboard"
@@ -48,36 +50,37 @@ export default function MobileBottomDock({
           <span className="text-[10px] tracking-tight mt-0.5 font-medium">Train</span>
         </Link>
 
-        {/* 3. Role-specific: Programs/Clients */}
-        {isTrainer ? (
-          <Link
-            to="/clients"
-            className="flex flex-col items-center justify-center py-1 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition group"
-            activeProps={{
-              className:
-                'flex flex-col items-center justify-center py-1 text-cyan-700 dark:text-[#00F0FF] font-bold',
-            }}
-          >
-            <span className="material-symbols-outlined text-xl transition-transform group-hover:scale-110">
-              groups
-            </span>
-            <span className="text-[10px] tracking-tight mt-0.5 font-medium">Clients</span>
-          </Link>
-        ) : (
-          <Link
-            to="/programs"
-            className="flex flex-col items-center justify-center py-1 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition group"
-            activeProps={{
-              className:
-                'flex flex-col items-center justify-center py-1 text-cyan-700 dark:text-[#00F0FF] font-bold',
-            }}
-          >
-            <span className="material-symbols-outlined text-xl transition-transform group-hover:scale-110">
-              assignment
-            </span>
-            <span className="text-[10px] tracking-tight mt-0.5 font-medium">Plans</span>
-          </Link>
-        )}
+        {/* 3. Role-specific: Trainers/Clients (rendered once dbUser role is known) */}
+        {dbUser &&
+          (isTrainer ? (
+            <Link
+              to="/clients"
+              className="flex flex-col items-center justify-center py-1 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition group"
+              activeProps={{
+                className:
+                  'flex flex-col items-center justify-center py-1 text-cyan-700 dark:text-[#00F0FF] font-bold',
+              }}
+            >
+              <span className="material-symbols-outlined text-xl transition-transform group-hover:scale-110">
+                groups
+              </span>
+              <span className="text-[10px] tracking-tight mt-0.5 font-medium">Clients</span>
+            </Link>
+          ) : (
+            <Link
+              to="/my-trainers"
+              className="flex flex-col items-center justify-center py-1 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition group"
+              activeProps={{
+                className:
+                  'flex flex-col items-center justify-center py-1 text-cyan-700 dark:text-[#00F0FF] font-bold',
+              }}
+            >
+              <span className="material-symbols-outlined text-xl transition-transform group-hover:scale-110">
+                badge
+              </span>
+              <span className="text-[10px] tracking-tight mt-0.5 font-medium">Trainers</span>
+            </Link>
+          ))}
 
         {/* 4. Health Biometrics */}
         <Link

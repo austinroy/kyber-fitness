@@ -1,7 +1,11 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useUser } from '@clerk/tanstack-start'
 import { useEffect, useState } from 'react'
-import { getWorkoutSessionsHistory, getCurrentUserProfile } from '../../lib/actions'
+import {
+  deleteWorkoutSession,
+  getWorkoutSessionsHistory,
+  getCurrentUserProfile,
+} from '../../lib/actions'
 import type { WorkoutSessionRecord } from '../../types/domain'
 
 export const Route = createFileRoute('/workouts/')({
@@ -15,6 +19,34 @@ function WorkoutsPage() {
   const [loading, setLoading] = useState(true)
   const [sessions, setSessions] = useState<WorkoutSessionRecord[]>([])
   const [selectedSession, setSelectedSession] = useState<WorkoutSessionRecord | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [errorMsg, setErrorMsg] = useState('')
+
+  const handleDeleteSession = async (sessionId: string, event?: React.MouseEvent) => {
+    if (event) {
+      event.stopPropagation()
+    }
+    if (!window.confirm('Are you sure you want to delete this workout session?')) {
+      return
+    }
+
+    setDeletingId(sessionId)
+    setErrorMsg('')
+    try {
+      await deleteWorkoutSession({ data: { sessionId } })
+      setSessions((prev) => {
+        const next = prev.filter((item) => item.id !== sessionId)
+        setSelectedSession((current) =>
+          current?.id === sessionId ? (next.length > 0 ? next[0] : null) : current,
+        )
+        return next
+      })
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to delete workout session.')
+    } finally {
+      setDeletingId(null)
+    }
+  }
 
   useEffect(() => {
     if (isLoaded) {
@@ -71,12 +103,20 @@ function WorkoutsPage() {
         </Link>
       </div>
 
+      {errorMsg && (
+        <div className="p-3 text-xs rounded bg-red-950/40 border border-red-900 text-red-300">
+          {errorMsg}
+        </div>
+      )}
+
       {sessions.length === 0 ? (
         <div className="card text-center py-16">
-          <span className="material-symbols-outlined text-white/10 text-6xl mb-4">
+          <span className="material-symbols-outlined text-slate-300 dark:text-white/10 text-6xl mb-4">
             fitness_center
           </span>
-          <h3 className="headline-md font-bold text-white text-xl">No workouts logged yet</h3>
+          <h3 className="headline-md font-bold text-slate-900 dark:text-white text-xl">
+            No workouts logged yet
+          </h3>
           <p className="body-md text-[var(--on-surface-variant)] max-w-md mx-auto mt-2 mb-6">
             Track your strength and cardio sessions to start building your workout history.
           </p>
@@ -98,12 +138,12 @@ function WorkoutsPage() {
                   onClick={() => setSelectedSession(sess)}
                   className={`card text-left w-full relative transition-all block cursor-pointer ${
                     selectedSession?.id === sess.id
-                      ? 'border-[var(--primary-container)] bg-white/[0.03]'
-                      : 'border-white/5 bg-[var(--surface-container)] hover:border-white/20'
+                      ? 'border-[var(--primary-container)] bg-lime-500/5 dark:bg-white/[0.03]'
+                      : 'border-slate-200 dark:border-white/5 bg-[var(--surface-container)] hover:border-slate-300 dark:hover:border-white/20'
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-1 sm:gap-3">
-                    <h4 className="font-bold text-white text-base break-words m-0 min-w-0">
+                    <h4 className="font-bold text-slate-900 dark:text-white text-base break-words m-0 min-w-0">
                       {sess.title}
                     </h4>
                     <span className="text-[10px] text-[var(--on-surface-variant)] whitespace-nowrap">
@@ -124,14 +164,32 @@ function WorkoutsPage() {
                       </span>
                     ))}
                   </div>
-                  <Link
-                    to="/workouts/$sessionId"
-                    params={{ sessionId: sess.id }}
-                    onClick={(event) => event.stopPropagation()}
-                    className="btn btn-secondary mt-3 w-full justify-center text-[10px] py-1.5"
-                  >
-                    View Details
-                  </Link>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    <Link
+                      to="/workouts/$sessionId"
+                      params={{ sessionId: sess.id }}
+                      onClick={(event) => event.stopPropagation()}
+                      className="btn btn-secondary flex-1 justify-center text-[10px] py-1.5 px-2"
+                    >
+                      View
+                    </Link>
+                    <Link
+                      to="/workouts/new"
+                      search={{ sessionId: sess.id }}
+                      onClick={(event) => event.stopPropagation()}
+                      className="btn btn-secondary flex-1 justify-center text-[10px] py-1.5 px-2"
+                    >
+                      Edit
+                    </Link>
+                    <button
+                      type="button"
+                      disabled={deletingId === sess.id}
+                      onClick={(event) => handleDeleteSession(sess.id, event)}
+                      className="btn btn-danger justify-center text-[10px] py-1.5 px-2.5"
+                    >
+                      {deletingId === sess.id ? '...' : 'Delete'}
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -142,9 +200,9 @@ function WorkoutsPage() {
             {selectedSession ? (
               <div className="card space-y-6">
                 {/* Detail Header */}
-                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 border-b border-white/5 pb-4">
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 border-b border-slate-200 dark:border-white/5 pb-4">
                   <div className="min-w-0">
-                    <h2 className="headline-lg text-xl sm:text-2xl font-black text-white m-0 break-words">
+                    <h2 className="headline-lg text-xl sm:text-2xl font-black text-slate-900 dark:text-white m-0 break-words">
                       {selectedSession.title}
                     </h2>
                     <p className="body-md text-xs text-[var(--on-surface-variant)] mt-1.5 flex flex-wrap items-center gap-2">
@@ -152,37 +210,58 @@ function WorkoutsPage() {
                       {selectedSession.sessionDate}
                       {selectedSession.durationMinutes && (
                         <>
-                          <span className="h-1 w-1 rounded-full bg-white/20"></span>
+                          <span className="h-1 w-1 rounded-full bg-slate-300 dark:bg-white/20"></span>
                           <span className="material-symbols-outlined text-sm">schedule</span>
                           {selectedSession.durationMinutes} min
                         </>
                       )}
                       {selectedSession.location && (
                         <>
-                          <span className="h-1 w-1 rounded-full bg-white/20"></span>
+                          <span className="h-1 w-1 rounded-full bg-slate-300 dark:bg-white/20"></span>
                           <span className="material-symbols-outlined text-sm">location_on</span>
                           {selectedSession.location}
                         </>
                       )}
                     </p>
                   </div>
-                  <div className="text-left sm:text-right">
-                    <p className="label-md text-[var(--on-surface-variant)] text-[10px] m-0">
-                      Recorded By
-                    </p>
-                    <p className="body-md text-xs font-bold text-white mt-0.5 capitalize">
-                      {selectedSession.recordedByName}
-                    </p>
+                  <div className="flex flex-col sm:items-end gap-2">
+                    <div className="text-left sm:text-right">
+                      <p className="label-md text-[var(--on-surface-variant)] text-[10px] m-0">
+                        Recorded By
+                      </p>
+                      <p className="body-md text-xs font-bold text-slate-900 dark:text-white mt-0.5 capitalize">
+                        {selectedSession.recordedByName}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Link
+                        to="/workouts/new"
+                        search={{ sessionId: selectedSession.id }}
+                        className="btn btn-secondary text-xs py-1 px-3"
+                      >
+                        <span className="material-symbols-outlined text-xs mr-1">edit</span>
+                        Edit Workout
+                      </Link>
+                      <button
+                        type="button"
+                        disabled={deletingId === selectedSession.id}
+                        onClick={() => handleDeleteSession(selectedSession.id)}
+                        className="btn btn-danger text-xs py-1 px-3"
+                      >
+                        <span className="material-symbols-outlined text-xs mr-1">delete</span>
+                        {deletingId === selectedSession.id ? 'Deleting...' : 'Delete'}
+                      </button>
+                    </div>
                   </div>
                 </div>
 
                 {/* Session Notes */}
                 {selectedSession.notes && (
-                  <div className="p-3 rounded-md bg-white/[0.02] border border-white/5">
+                  <div className="p-3 rounded-md bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5">
                     <p className="label-md text-[var(--on-surface-variant)] text-[10px] m-0">
                       Session Notes
                     </p>
-                    <p className="body-md text-sm text-white mt-1 m-0 italic">
+                    <p className="body-md text-sm text-slate-900 dark:text-white mt-1 m-0 italic">
                       "{selectedSession.notes}"
                     </p>
                   </div>
@@ -190,7 +269,7 @@ function WorkoutsPage() {
 
                 {/* Exercises & Sets details list */}
                 <div className="space-y-6">
-                  <h3 className="label-md text-[var(--primary-container)] text-xs flex items-center gap-2">
+                  <h3 className="label-md text-lime-700 dark:text-[#D4FF00] text-xs flex items-center gap-2">
                     <span className="material-symbols-outlined text-sm">toc</span>
                     Volume & Set Details
                   </h3>
@@ -198,13 +277,15 @@ function WorkoutsPage() {
                   {selectedSession.exercises.map((ex, idx) => (
                     <div
                       key={ex.id}
-                      className="p-3 sm:p-4 rounded-md border border-white/5 bg-[var(--surface-container-low)] space-y-4"
+                      className="p-3 sm:p-4 rounded-md border border-slate-200 dark:border-white/5 bg-[var(--surface-container-low)] space-y-4"
                     >
                       {/* Exercise Name and category */}
-                      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 border-b border-white/5 pb-2">
+                      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 border-b border-slate-200 dark:border-white/5 pb-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="label-md text-xs text-white/40">#{idx + 1}</span>
-                          <h4 className="headline-md text-white font-bold text-base m-0 break-words">
+                          <span className="label-md text-xs text-slate-400 dark:text-white/40">
+                            #{idx + 1}
+                          </span>
+                          <h4 className="headline-md text-slate-900 dark:text-white font-bold text-base m-0 break-words">
                             {ex.name}
                           </h4>
                         </div>
@@ -224,7 +305,7 @@ function WorkoutsPage() {
                       <div className="overflow-x-auto -mx-3 sm:mx-0 px-3 sm:px-0">
                         <table className="w-full min-w-[560px] text-left border-collapse text-xs">
                           <thead>
-                            <tr className="border-b border-white/5 text-[var(--on-surface-variant)]">
+                            <tr className="border-b border-slate-200 dark:border-white/5 text-[var(--on-surface-variant)]">
                               <th className="py-2 font-semibold">Set</th>
                               {ex.category === 'cardio' ? (
                                 <>
@@ -246,9 +327,11 @@ function WorkoutsPage() {
                             {ex.sets.map((set) => (
                               <tr
                                 key={set.id}
-                                className="border-b border-white/[0.02] hover:bg-white/[0.01]"
+                                className="border-b border-slate-100 dark:border-white/[0.02] hover:bg-slate-50/70 dark:hover:bg-white/[0.01]"
                               >
-                                <td className="py-2 font-bold text-white">#{set.setNumber}</td>
+                                <td className="py-2 font-bold text-slate-900 dark:text-white">
+                                  #{set.setNumber}
+                                </td>
                                 {ex.category === 'cardio' ? (
                                   <>
                                     <td className="py-2 text-[var(--on-surface)]">
@@ -274,11 +357,13 @@ function WorkoutsPage() {
                                     </td>
                                   </>
                                 )}
-                                <td className="py-2 text-white/50">
+                                <td className="py-2 text-slate-500 dark:text-white/50">
                                   {set.restSeconds ? `${set.restSeconds}s` : '--'}
                                 </td>
-                                <td className="py-2 text-white/70">{set.intensity || '--'}</td>
-                                <td className="py-2 text-white/50 italic max-w-[180px] whitespace-normal">
+                                <td className="py-2 text-slate-700 dark:text-white/70">
+                                  {set.intensity || '--'}
+                                </td>
+                                <td className="py-2 text-slate-500 dark:text-white/50 italic max-w-[180px] whitespace-normal">
                                   {set.notes || '--'}
                                 </td>
                               </tr>
@@ -291,8 +376,10 @@ function WorkoutsPage() {
                 </div>
               </div>
             ) : (
-              <div className="card text-center py-20 bg-white/[0.01] border-white/5 border-dashed">
-                <span className="material-symbols-outlined text-white/5 text-5xl">description</span>
+              <div className="card text-center py-20 bg-slate-50/50 dark:bg-white/[0.01] border-slate-200 dark:border-white/5 border-dashed">
+                <span className="material-symbols-outlined text-slate-300 dark:text-white/5 text-5xl">
+                  description
+                </span>
                 <p className="body-md text-[var(--on-surface-variant)] mt-2">
                   Select a session from the archives to review performance biometrics.
                 </p>

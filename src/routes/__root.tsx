@@ -1,7 +1,7 @@
 import { HeadContent, Scripts, Outlet, createRootRoute } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
-import { ClerkProvider, SignedIn, SignedOut, UserButton, useUser } from '@clerk/tanstack-start'
+import { ClerkProvider, SignedIn, UserButton, useUser } from '@clerk/tanstack-start'
 import { Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { getCurrentUserProfile, getReceivedNotificationCount } from '../lib/actions'
@@ -21,11 +21,39 @@ const signUpFinalRedirectUrl =
   import.meta.env.VITE_CLERK_SIGN_UP_FORCE_REDIRECT_URL || '/onboarding'
 const signInRedirectUrl = createPostAuthRedirectUrl(signInUrl, signInFinalRedirectUrl)
 const signUpRedirectUrl = createPostAuthRedirectUrl(signUpUrl, signUpFinalRedirectUrl)
-let cachedNavAuthState: {
+const NAV_CACHE_STORAGE_KEY = 'kyber_nav_auth_cache'
+
+type NavAuthState = {
   clerkUserId: string
   dbUser: UserRecord | null
   receivedNotifications: number
-} | null = null
+}
+
+function readPersistedNavAuthState(): NavAuthState | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = window.localStorage.getItem(NAV_CACHE_STORAGE_KEY)
+    if (!raw) return null
+    return JSON.parse(raw) as NavAuthState
+  } catch {
+    return null
+  }
+}
+
+function writePersistedNavAuthState(state: NavAuthState | null) {
+  if (typeof window === 'undefined') return
+  try {
+    if (!state) {
+      window.localStorage.removeItem(NAV_CACHE_STORAGE_KEY)
+    } else {
+      window.localStorage.setItem(NAV_CACHE_STORAGE_KEY, JSON.stringify(state))
+    }
+  } catch {
+    // Ignore storage quota / privacy errors
+  }
+}
+
+let cachedNavAuthState: NavAuthState | null = readPersistedNavAuthState()
 const themeBootScript = `
 (() => {
   try {
@@ -85,7 +113,9 @@ function NotFoundComponent() {
         explore_off
       </span>
 
-      <h1 className="headline-lg font-black tracking-tight text-white mb-2">PAGE NOT FOUND</h1>
+      <h1 className="headline-lg font-black tracking-tight text-slate-900 dark:text-white mb-2">
+        PAGE NOT FOUND
+      </h1>
       <p className="body-md text-[var(--on-surface-variant)] mb-8">
         We couldn't find the page you're looking for. Let's head back home.
       </p>
@@ -123,7 +153,7 @@ function RootDocument() {
               <span>Setup Required</span>
             </div>
 
-            <h1 className="headline-lg font-black tracking-tight text-white mb-4">
+            <h1 className="headline-lg font-black tracking-tight text-slate-900 dark:text-white mb-4">
               AUTHENTICATION KEY MISSING
             </h1>
             <p className="body-md text-[var(--on-surface-variant)] mb-8">
@@ -153,7 +183,7 @@ function RootDocument() {
           <HeadContent />
         </head>
         <body
-          className="font-sans antialiased selection:bg-[rgba(195,244,0,0.2)] selection:text-white"
+          className="font-sans antialiased selection:bg-[rgba(195,244,0,0.2)] selection:text-[var(--on-surface)]"
           suppressHydrationWarning
         >
           <AppLayout />
@@ -213,6 +243,7 @@ function AppLayout() {
 
     if (!isSignedIn || !clerkUserId) {
       cachedNavAuthState = null
+      writePersistedNavAuthState(null)
       setDbUser(null)
       setReceivedNotifications(0)
       setLoading(false)
@@ -221,16 +252,15 @@ function AppLayout() {
 
     let cancelled = false
 
-    if (cachedNavAuthState?.clerkUserId === clerkUserId) {
+    if (cachedNavAuthState?.clerkUserId === clerkUserId && cachedNavAuthState.dbUser) {
       setDbUser(cachedNavAuthState.dbUser)
       setReceivedNotifications(cachedNavAuthState.receivedNotifications)
       setLoading(false)
-      return
+    } else {
+      setDbUser(null)
+      setReceivedNotifications(0)
+      setLoading(true)
     }
-
-    setDbUser(null)
-    setReceivedNotifications(0)
-    setLoading(true)
 
     getCurrentUserProfile()
       .then(async (res) => {
@@ -253,6 +283,7 @@ function AppLayout() {
             dbUser: nextDbUser,
             receivedNotifications: nextReceivedNotifications,
           }
+          writePersistedNavAuthState(cachedNavAuthState)
           setDbUser(nextDbUser)
           setReceivedNotifications(nextReceivedNotifications)
         }
@@ -280,13 +311,11 @@ function AppLayout() {
     }
   }, [mobileNavOpen])
 
-  const canRenderSignedInNav = isLoaded && isSignedIn && !loading
-
   return (
     <div className="app-layout">
       {/* Sidebar - Visible only when signed in AND user preferred classic sidebar layout */}
       <SignedIn>
-        {canRenderSignedInNav && navLayout === 'sidebar' && (
+        {navLayout === 'sidebar' && (
           <>
             <header className="mobile-nav-header">
               <button
@@ -357,7 +386,7 @@ function AppLayout() {
                   bolt
                 </span>
                 <div>
-                  <h1 className="headline-md font-extrabold tracking-tight m-0 text-white leading-none">
+                  <h1 className="headline-md font-extrabold tracking-tight m-0 text-[var(--on-surface)] leading-none">
                     KYBER
                   </h1>
                   <p className="label-md text-[var(--on-surface-variant)] text-[10px] m-0 tracking-wider">
@@ -383,30 +412,21 @@ function AppLayout() {
 
       {/* Main Panel Content */}
       <main className="main-content flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-8 min-w-0">
-        {/* Render a top navigation header for public/anonymous users */}
-        <SignedOut>
-          <Header preferredLayout={navLayout !== 'sidebar' ? navLayout : 'floating'} />
-        </SignedOut>
-
-        {/* Render top navigation header for signed-in users when in floating or full-bleed layout */}
-        <SignedIn>
-          {canRenderSignedInNav && navLayout !== 'sidebar' && (
-            <Header
-              dbUser={dbUser}
-              receivedNotifications={receivedNotifications}
-              preferredLayout={navLayout}
-            />
-          )}
-        </SignedIn>
+        {/* Render top navigation header when in floating or full-bleed layout */}
+        {(navLayout !== 'sidebar' || !isSignedIn) && (
+          <Header
+            dbUser={dbUser}
+            receivedNotifications={receivedNotifications}
+            preferredLayout={navLayout !== 'sidebar' ? navLayout : 'floating'}
+          />
+        )}
 
         <Outlet />
       </main>
 
       {/* Persistent Mobile Bottom Navigation Dock for signed-in athletes & coaches */}
       <SignedIn>
-        {canRenderSignedInNav && (
-          <MobileBottomDock dbUser={dbUser} receivedNotifications={receivedNotifications} />
-        )}
+        <MobileBottomDock dbUser={dbUser} receivedNotifications={receivedNotifications} />
       </SignedIn>
     </div>
   )

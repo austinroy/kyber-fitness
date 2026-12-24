@@ -192,11 +192,13 @@ function ProgramsDashboardPage() {
 
       {/* Program list */}
       {programs.length === 0 ? (
-        <div className="card text-center py-16 border-dashed border-white/10 bg-white/[0.01] max-w-2xl mx-auto mt-6">
+        <div className="card text-center py-16 border-dashed border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.01] max-w-2xl mx-auto mt-6">
           <span className="material-symbols-outlined text-[var(--secondary-container)] text-6xl mb-4 animate-bounce">
             fitness_center
           </span>
-          <h3 className="headline-lg font-black text-white text-xl">No workout programs yet</h3>
+          <h3 className="headline-lg font-black text-slate-900 dark:text-white text-xl">
+            No workout programs yet
+          </h3>
           <p className="body-md text-[var(--on-surface-variant)] text-sm max-w-md mx-auto mb-8 mt-2">
             Build reusable workout routines with target sets, reps, and notes to share with your
             clients.
@@ -218,7 +220,7 @@ function ProgramsDashboardPage() {
               <div className="space-y-4">
                 <div className="flex justify-between items-start gap-4">
                   <div>
-                    <h3 className="headline-md font-black text-white text-lg tracking-tight uppercase line-clamp-1">
+                    <h3 className="headline-md font-black text-slate-900 dark:text-white text-lg tracking-tight uppercase line-clamp-1">
                       {prog.title}
                     </h3>
                     <p className="text-[10px] text-[var(--on-surface-variant)] uppercase tracking-wider mt-1">
@@ -229,7 +231,7 @@ function ProgramsDashboardPage() {
                     <Link
                       to="/programs/new"
                       search={{ programId: prog.id }}
-                      className="btn p-1.5 bg-white/5 hover:bg-white/10 border border-white/5 rounded text-white flex items-center justify-center"
+                      className="btn p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200 dark:border-white/5 rounded text-slate-700 dark:text-white flex items-center justify-center"
                       title="Edit Program"
                     >
                       <span className="material-symbols-outlined text-sm">edit</span>
@@ -245,11 +247,11 @@ function ProgramsDashboardPage() {
                 </div>
 
                 {prog.notes ? (
-                  <p className="body-md text-[var(--on-surface-variant)] text-xs line-clamp-3 m-0 italic bg-white/[0.02] p-2.5 rounded border border-white/5">
+                  <p className="body-md text-[var(--on-surface-variant)] text-xs line-clamp-3 m-0 italic bg-slate-50 dark:bg-white/[0.02] p-2.5 rounded border border-slate-200 dark:border-white/5">
                     "{prog.notes}"
                   </p>
                 ) : (
-                  <p className="body-md text-[var(--on-surface-variant)] text-xs m-0 text-white/20">
+                  <p className="body-md text-slate-400 dark:text-white/20 text-xs m-0">
                     No instructions or coaching notes provided.
                   </p>
                 )}
@@ -266,7 +268,7 @@ function ProgramsDashboardPage() {
                     <span className="material-symbols-outlined text-[10px]">playlist_play</span>
                     {prog.exerciseCount} Exercises
                   </span>
-                  <span className="chip py-0.5 px-2 text-[10px] flex items-center gap-1 bg-white/10 border border-white/5 text-white">
+                  <span className="chip py-0.5 px-2 text-[10px] flex items-center gap-1 bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/5 text-slate-700 dark:text-white">
                     <span className="material-symbols-outlined text-[10px]">person</span>
                     {prog.assignmentCount} Assignments
                   </span>
@@ -274,10 +276,10 @@ function ProgramsDashboardPage() {
               </div>
 
               {/* Assignment push button */}
-              <div className="border-t border-white/5 pt-4 mt-6">
+              <div className="border-t border-slate-200 dark:border-white/5 pt-4 mt-6">
                 <button
                   onClick={() => handleOpenAssignModal(prog)}
-                  className="btn py-2 w-full text-xs font-bold bg-[var(--secondary-container)] hover:bg-[var(--secondary-container)]/90 text-black flex items-center justify-center gap-2 rounded-md transition-all shadow-[0_0_10px_rgba(0,238,252,0.2)]"
+                  className="btn py-2 w-full text-xs font-bold bg-[var(--secondary-container)] hover:bg-[var(--secondary-container)]/90 text-white dark:text-black flex items-center justify-center gap-2 rounded-md transition-all shadow-[0_0_10px_rgba(0,238,252,0.2)]"
                 >
                   <span className="material-symbols-outlined text-sm">send</span>
                   <span>Assign to Client</span>
@@ -291,17 +293,17 @@ function ProgramsDashboardPage() {
       {/* Modal Dialog: Assign Program to Client */}
       {showAssignModal && selectedProgram && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="card w-full max-w-md space-y-6 relative border border-[var(--secondary-container)] bg-[#121212] shadow-2xl max-h-[88vh] overflow-y-auto">
-            <div className="flex justify-between items-center border-b border-white/5 pb-3">
+          <div className="card w-full max-w-md space-y-6 relative border border-[var(--secondary-container)] bg-white dark:bg-[#121212] shadow-2xl max-h-[88vh] overflow-y-auto">
+            <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/5 pb-3">
               <div>
                 <span className="chip chip-cyan mb-1 text-[9px]">ASSIGN PROGRAM</span>
-                <h3 className="headline-md text-lg font-black text-white uppercase tracking-tight">
+                <h3 className="headline-md text-lg font-black text-slate-900 dark:text-white uppercase tracking-tight">
                   Assign to Client
                 </h3>
               </div>
               <button
                 onClick={() => setShowAssignModal(false)}
-                className="text-[var(--on-surface-variant)] hover:text-white"
+                className="text-[var(--on-surface-variant)] hover:text-slate-900 dark:hover:text-white"
               >
                 <span className="material-symbols-outlined">close</span>
               </button>
@@ -321,11 +323,11 @@ function ProgramsDashboardPage() {
 
             {!assignSuccess && (
               <form onSubmit={handleAssignProgram} className="space-y-4">
-                <div className="p-3 bg-white/5 rounded border border-white/5 space-y-1">
+                <div className="p-3 bg-slate-50 dark:bg-white/5 rounded border border-slate-200 dark:border-white/5 space-y-1">
                   <p className="text-[10px] text-[var(--on-surface-variant)] uppercase tracking-wider m-0">
                     Program
                   </p>
-                  <p className="body-md font-bold text-white m-0 text-sm">
+                  <p className="body-md font-bold text-slate-900 dark:text-white m-0 text-sm">
                     {selectedProgram.title}
                   </p>
                   <p className="text-[11px] text-[var(--on-surface-variant)] m-0">
@@ -345,7 +347,7 @@ function ProgramsDashboardPage() {
                     <select
                       value={selectedClientId}
                       onChange={(e) => setSelectedClientId(e.target.value)}
-                      className="input-field bg-[var(--surface-container-lowest)] text-white w-full"
+                      className="input-field bg-[var(--surface-container-lowest)] text-slate-900 dark:text-white w-full"
                       required
                     >
                       {clients.map((c) => (
@@ -365,7 +367,7 @@ function ProgramsDashboardPage() {
                     placeholder="Add notes or instructions (e.g. Focus on tempo on the eccentric phase)"
                     value={coachNotes}
                     onChange={(e) => setCoachNotes(e.target.value)}
-                    className="input-field bg-[var(--surface-container-lowest)] text-white w-full min-h-[100px] resize-none text-xs"
+                    className="input-field bg-[var(--surface-container-lowest)] text-slate-900 dark:text-white w-full min-h-[100px] resize-none text-xs"
                   />
                 </div>
 
@@ -378,7 +380,7 @@ function ProgramsDashboardPage() {
                       type="date"
                       value={scheduledFor}
                       onChange={(e) => setScheduledFor(e.target.value)}
-                      className="input-field bg-[var(--surface-container-lowest)] text-white w-full"
+                      className="input-field bg-[var(--surface-container-lowest)] text-slate-900 dark:text-white w-full"
                     />
                   </div>
                   <div className="input-group">
@@ -389,7 +391,7 @@ function ProgramsDashboardPage() {
                       type="date"
                       value={dueAt}
                       onChange={(e) => setDueAt(e.target.value)}
-                      className="input-field bg-[var(--surface-container-lowest)] text-white w-full"
+                      className="input-field bg-[var(--surface-container-lowest)] text-slate-900 dark:text-white w-full"
                     />
                   </div>
                 </div>
@@ -403,7 +405,7 @@ function ProgramsDashboardPage() {
                     onChange={(e) =>
                       setRecurrence(e.target.value as 'none' | 'weekly' | 'biweekly' | 'monthly')
                     }
-                    className="input-field bg-[var(--surface-container-lowest)] text-white w-full"
+                    className="input-field bg-[var(--surface-container-lowest)] text-slate-900 dark:text-white w-full"
                   >
                     <option value="none">One-time</option>
                     <option value="weekly">Weekly</option>
@@ -412,7 +414,7 @@ function ProgramsDashboardPage() {
                   </select>
                 </div>
 
-                <div className="flex gap-3 justify-end pt-2 border-t border-white/5">
+                <div className="flex gap-3 justify-end pt-2 border-t border-slate-200 dark:border-white/5">
                   <button
                     type="button"
                     onClick={() => setShowAssignModal(false)}
@@ -423,7 +425,7 @@ function ProgramsDashboardPage() {
                   </button>
                   <button
                     type="submit"
-                    className="btn py-1.5 px-6 text-xs bg-[var(--secondary-container)] hover:bg-[var(--secondary-container)]/90 text-black font-bold"
+                    className="btn py-1.5 px-6 text-xs bg-[var(--secondary-container)] hover:bg-[var(--secondary-container)]/90 text-white dark:text-black font-bold"
                     disabled={assigning || clients.length === 0}
                   >
                     {assigning ? 'Assigning...' : 'Assign Program'}

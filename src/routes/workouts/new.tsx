@@ -5,8 +5,12 @@ import {
   getCurrentUserProfile,
   getExercisesList,
   createCustomExercise,
+  updateCustomExercise,
+  deleteCustomExercise,
   getTrainerClientsList,
   saveWorkoutSession,
+  updateWorkoutSession,
+  getWorkoutSessionDetails,
   getAssignedWorkoutProgramDetails,
 } from '../../lib/actions'
 import DatePicker from '../../components/DatePicker'
@@ -15,6 +19,7 @@ import type {
   ExerciseRecord,
   TrainerClientRecord,
   UserRole,
+  WorkoutSessionRecord,
 } from '../../types/domain'
 import type { ExerciseInput, SaveWorkoutSessionPayload, SetInput } from '../../types/workout-editor'
 
@@ -23,6 +28,8 @@ export const Route = createFileRoute('/workouts/new')({
   validateSearch: (search: Record<string, unknown>) => {
     return {
       assignmentId: (search.assignmentId as string) || undefined,
+      sessionId: (search.sessionId as string) || undefined,
+      clientId: (search.clientId as string) || undefined,
     }
   },
   component: LogWorkoutPage,
@@ -33,6 +40,8 @@ function LogWorkoutPage() {
   const navigate = useNavigate()
   const search = Route.useSearch()
   const assignmentId = search.assignmentId
+  const editSessionId = search.sessionId
+  const initialClientId = search.clientId
 
   // App & Load States
   const [loading, setLoading] = useState(true)
@@ -42,7 +51,7 @@ function LogWorkoutPage() {
   const [assignmentLoading, setAssignmentLoading] = useState(false)
 
   // Selection states
-  const [selectedClientId, setSelectedClientId] = useState('')
+  const [selectedClientId, setSelectedClientId] = useState(initialClientId || '')
   const [coachName, setCoachName] = useState('')
   const [programTitle, setProgramTitle] = useState('')
 
@@ -55,11 +64,14 @@ function LogWorkoutPage() {
 
   const [addedExercises, setAddedExercises] = useState<ExerciseInput[]>([])
 
-  // Modal State for custom exercise
+  // Modal State for custom exercise (create or edit)
   const [showCustomModal, setShowCustomModal] = useState(false)
+  const [editingCustomExerciseId, setEditingCustomExerciseId] = useState<string | null>(null)
   const [customName, setCustomName] = useState('')
   const [customCategory, setCustomCategory] = useState('strength')
   const [customUnit, setCustomUnit] = useState('kg')
+  const [customModalError, setCustomModalError] = useState('')
+  const [customSaving, setCustomSaving] = useState(false)
 
   // Search states
   const [searchQuery, setSearchQuery] = useState('')
@@ -97,8 +109,53 @@ function LogWorkoutPage() {
                 .catch(() => {})
             }
 
-            // 4. If assignmentId is present, fetch authorized assignment details and pre-populate
-            if (assignmentId && userRole === 'individual') {
+            // 4. If editing an existing session, load its details
+            if (editSessionId) {
+              setAssignmentLoading(true)
+              getWorkoutSessionDetails({
+                data: {
+                  sessionId: editSessionId,
+                  clientId: initialClientId || undefined,
+                },
+              })
+                .then((details: WorkoutSessionRecord) => {
+                  setTitle(details.title)
+                  setSessionDate(details.sessionDate)
+                  setDurationMinutes(
+                    details.durationMinutes ? String(details.durationMinutes) : '',
+                  )
+                  setLocation(details.location || '')
+                  setSessionNotes(details.notes || '')
+
+                  const mapped: ExerciseInput[] = details.exercises.map((ex, idx) => ({
+                    exerciseId: ex.exerciseId,
+                    name: ex.name,
+                    category: ex.category,
+                    defaultUnit: ex.defaultUnit || 'kg',
+                    notes: ex.notes || '',
+                    blockName: '',
+                    orderIndex: idx,
+                    sets: ex.sets.map((s, sIdx) => ({
+                      setNumber: sIdx + 1,
+                      reps: s.reps != null ? String(s.reps) : '',
+                      weight: s.weight != null ? String(s.weight) : '',
+                      durationSeconds: s.durationSeconds != null ? String(s.durationSeconds) : '',
+                      distance: s.distance != null ? String(s.distance) : '',
+                      restSeconds: s.restSeconds != null ? String(s.restSeconds) : '',
+                      intensity: s.intensity || '',
+                      notes: s.notes || '',
+                    })),
+                  }))
+                  setAddedExercises(mapped)
+                })
+                .catch((err: unknown) => {
+                  console.error(err)
+                  setError(
+                    err instanceof Error ? err.message : 'Could not load workout session to edit.',
+                  )
+                })
+                .finally(() => setAssignmentLoading(false))
+            } else if (assignmentId && userRole === 'individual') {
               setAssignmentLoading(true)
               getAssignedWorkoutProgramDetails({ data: { assignmentId } })
                 .then(({ assignment, program }: AssignedWorkoutProgramDetails) => {
@@ -150,9 +207,15 @@ function LogWorkoutPage() {
         })
         .catch(() => setLoading(false))
     }
-  }, [isLoaded, isSignedIn, assignmentId])
+  }, [isLoaded, isSignedIn, assignmentId, editSessionId, initialClientId])
 
   const handleAddExercise = (ex: ExerciseRecord) => {
+    const alreadyAdded = addedExercises.some((item) => item.exerciseId === ex.id)
+    if (alreadyAdded) {
+      setError(`"${ex.name}" is already in this workout. Add sets to the existing exercise card.`)
+      return
+    }
+    setError('')
     const newEx: ExerciseInput = {
       exerciseId: ex.id,
       name: ex.name,
@@ -176,6 +239,45 @@ function LogWorkoutPage() {
     }
     setAddedExercises([...addedExercises, newEx])
     setSearchQuery('')
+  }
+
+  const handleOpenCreateCustomModal = () => {
+    setEditingCustomExerciseId(null)
+    setCustomName('')
+    setCustomCategory('strength')
+    setCustomUnit('kg')
+    setCustomModalError('')
+    setShowCustomModal(true)
+  }
+
+  const handleOpenEditCustomModal = (ex: ExerciseRecord, e: React.MouseEvent) => {
+    e.stopPropagation()
+    setEditingCustomExerciseId(ex.id)
+    setCustomName(ex.name)
+    setCustomCategory(ex.category || 'strength')
+    setCustomUnit(ex.defaultUnit || 'kg')
+    setCustomModalError('')
+    setShowCustomModal(true)
+  }
+
+  const handleDeleteCustomExercise = async (ex: ExerciseRecord, e: React.MouseEvent) => {
+    e.stopPropagation()
+    if (!window.confirm(`Delete custom exercise "${ex.name}"?`)) return
+
+    try {
+      const res = await deleteCustomExercise({ data: { exerciseId: ex.id } })
+      if (res && res.success) {
+        setExercisesList((prev) => prev.filter((item) => item.id !== ex.id))
+        setAddedExercises((prev) =>
+          prev
+            .filter((item) => item.exerciseId !== ex.id)
+            .map((item, idx) => ({ ...item, orderIndex: idx })),
+        )
+      }
+    } catch (err: unknown) {
+      console.error(err)
+      setError(err instanceof Error ? err.message : 'Could not delete custom exercise.')
+    }
   }
 
   const handleRemoveExercise = (idx: number) => {
@@ -223,36 +325,85 @@ function LogWorkoutPage() {
 
   const handleCreateCustomExercise = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!customName) return
+    const trimmedName = customName.trim()
+    if (!trimmedName || customSaving) return
+
+    setCustomSaving(true)
+    setCustomModalError('')
 
     try {
-      const res = await createCustomExercise({
-        data: {
-          name: customName,
-          category: customCategory,
-          defaultUnit: customUnit,
-        },
-      })
-      if (res && res.success) {
-        const newEx = {
-          id: res.exerciseId,
-          name: customName,
-          category: customCategory,
-          defaultUnit: customUnit,
+      if (editingCustomExerciseId) {
+        const res = await updateCustomExercise({
+          data: {
+            exerciseId: editingCustomExerciseId,
+            name: trimmedName,
+            category: customCategory,
+            defaultUnit: customUnit,
+          },
+        })
+        if (res && res.success) {
+          const updatedEx: ExerciseRecord = res.exercise
+          setExercisesList((prev) =>
+            prev.map((item) => (item.id === editingCustomExerciseId ? updatedEx : item)),
+          )
+          setAddedExercises((prev) =>
+            prev.map((item) =>
+              item.exerciseId === editingCustomExerciseId
+                ? {
+                    ...item,
+                    name: updatedEx.name,
+                    category: updatedEx.category,
+                    defaultUnit: updatedEx.defaultUnit || 'kg',
+                  }
+                : item,
+            ),
+          )
+          setCustomName('')
+          setEditingCustomExerciseId(null)
+          setShowCustomModal(false)
         }
-        setExercisesList([newEx, ...exercisesList])
-        handleAddExercise(newEx)
+      } else {
+        const res = await createCustomExercise({
+          data: {
+            name: trimmedName,
+            category: customCategory,
+            defaultUnit: customUnit,
+          },
+        })
+        if (res && res.success) {
+          const newEx: ExerciseRecord = res.exercise || {
+            id: res.exerciseId,
+            name: trimmedName,
+            category: customCategory,
+            defaultUnit: customUnit,
+            isGlobal: 0,
+          }
+          setExercisesList([newEx, ...exercisesList])
+          handleAddExercise(newEx)
 
-        // reset custom modal
-        setCustomName('')
-        setShowCustomModal(false)
+          setCustomName('')
+          setEditingCustomExerciseId(null)
+          setShowCustomModal(false)
+        }
       }
-    } catch (err) {
+    } catch (err: unknown) {
       console.error(err)
+      setCustomModalError(
+        err instanceof Error ? err.message : 'Failed to save custom exercise.',
+      )
+    } finally {
+      setCustomSaving(false)
     }
   }
 
   const handleSave = async () => {
+    if (saving) return
+
+    if (!title.trim()) {
+      setError('Please enter a workout title.')
+      return
+    }
+
     if (addedExercises.length === 0) {
       setError('Please add at least one exercise to your workout.')
       return
@@ -262,33 +413,54 @@ function LogWorkoutPage() {
     setError('')
 
     try {
-      const payload: SaveWorkoutSessionPayload = {
-        title,
-        sessionDate,
-        durationMinutes: durationMinutes ? parseInt(durationMinutes) : undefined,
-        location: location || undefined,
-        notes: sessionNotes || undefined,
-        clientId: selectedClientId || undefined,
-        assignmentId: assignmentId || undefined,
-        exercises: addedExercises.map((ex) => ({
-          exerciseId: ex.exerciseId,
-          notes: ex.notes || undefined,
-          orderIndex: ex.orderIndex,
-          sets: ex.sets.map((s) => ({
-            setNumber: s.setNumber,
-            reps: s.reps ? parseInt(s.reps) : undefined,
-            weight: s.weight ? parseFloat(s.weight) : undefined,
-            durationSeconds: s.durationSeconds ? parseInt(s.durationSeconds) : undefined,
-            distance: s.distance ? parseFloat(s.distance) : undefined,
-            restSeconds: s.restSeconds ? parseInt(s.restSeconds) : undefined,
-            intensity: s.intensity || undefined,
-            notes: s.notes || undefined,
-          })),
+      const exercisesPayload = addedExercises.map((ex, idx) => ({
+        exerciseId: ex.exerciseId,
+        notes: ex.notes || undefined,
+        orderIndex: idx,
+        sets: ex.sets.map((s, sIdx) => ({
+          setNumber: sIdx + 1,
+          reps: s.reps ? parseInt(s.reps) : undefined,
+          weight: s.weight ? parseFloat(s.weight) : undefined,
+          durationSeconds: s.durationSeconds ? parseInt(s.durationSeconds) : undefined,
+          distance: s.distance ? parseFloat(s.distance) : undefined,
+          restSeconds: s.restSeconds ? parseInt(s.restSeconds) : undefined,
+          intensity: s.intensity || undefined,
+          notes: s.notes || undefined,
         })),
-      }
+      }))
 
-      await saveWorkoutSession({ data: payload })
-      navigate({ to: '/workouts/' })
+      if (editSessionId) {
+        await updateWorkoutSession({
+          data: {
+            sessionId: editSessionId,
+            title: title.trim(),
+            sessionDate,
+            durationMinutes: durationMinutes ? parseInt(durationMinutes) : undefined,
+            location: location || undefined,
+            notes: sessionNotes || undefined,
+            clientId: selectedClientId || undefined,
+            exercises: exercisesPayload,
+          },
+        })
+        navigate({
+          to: '/workouts/$sessionId',
+          params: { sessionId: editSessionId },
+        })
+      } else {
+        const payload: SaveWorkoutSessionPayload = {
+          title: title.trim(),
+          sessionDate,
+          durationMinutes: durationMinutes ? parseInt(durationMinutes) : undefined,
+          location: location || undefined,
+          notes: sessionNotes || undefined,
+          clientId: selectedClientId || undefined,
+          assignmentId: assignmentId || undefined,
+          exercises: exercisesPayload,
+        }
+
+        await saveWorkoutSession({ data: payload })
+        navigate({ to: '/workouts/' })
+      }
     } catch (err: unknown) {
       console.error(err)
       setError(err instanceof Error ? err.message : 'Failed to save workout session.')
@@ -319,11 +491,17 @@ function LogWorkoutPage() {
       <div className="flex flex-wrap justify-between items-center gap-4 border-b border-slate-200 dark:border-white/5 pb-4">
         <div>
           <div className="chip chip-cyan mb-1">WORKOUTS</div>
-          <h1 className="headline-lg font-black text-slate-900 dark:text-white m-0">LOG WORKOUT</h1>
+          <h1 className="headline-lg font-black text-slate-900 dark:text-white m-0">
+            {editSessionId ? 'EDIT WORKOUT' : 'LOG WORKOUT'}
+          </h1>
         </div>
         <div className="flex gap-3">
           <button
-            onClick={() => navigate({ to: '/workouts/' })}
+            onClick={() =>
+              editSessionId
+                ? navigate({ to: '/workouts/$sessionId', params: { sessionId: editSessionId } })
+                : navigate({ to: '/workouts/' })
+            }
             className="btn btn-secondary text-xs py-2 px-4"
           >
             Cancel
@@ -333,7 +511,7 @@ function LogWorkoutPage() {
             disabled={saving}
             className={`btn btn-primary text-xs py-2 px-4 ${saving ? 'btn-disabled' : ''}`}
           >
-            {saving ? 'Saving...' : 'Save Workout'}
+            {saving ? 'Saving...' : editSessionId ? 'Save Changes' : 'Save Workout'}
           </button>
         </div>
       </div>
@@ -466,7 +644,7 @@ function LogWorkoutPage() {
               </h3>
               <button
                 type="button"
-                onClick={() => setShowCustomModal(true)}
+                onClick={handleOpenCreateCustomModal}
                 className="btn btn-secondary py-0.5 px-2 text-[10px]"
               >
                 + Custom
@@ -487,17 +665,59 @@ function LogWorkoutPage() {
                   No matching exercises. Click "+ Custom" to create one.
                 </p>
               ) : (
-                filteredExercises.map((ex) => (
-                  <button
-                    key={ex.id}
-                    type="button"
-                    onClick={() => handleAddExercise(ex)}
-                    className="w-full flex justify-between items-center p-2.5 rounded-md hover:bg-slate-100 dark:hover:bg-white/[0.04] text-left border border-slate-200 dark:border-white/5 transition-all text-xs text-slate-900 dark:text-white"
-                  >
-                    <span>{ex.name}</span>
-                    <span className="chip py-0 px-2 text-[8px]">{ex.category}</span>
-                  </button>
-                ))
+                filteredExercises.map((ex) => {
+                  const isAlreadyInSession = addedExercises.some(
+                    (item) => item.exerciseId === ex.id,
+                  )
+                  const isCustom = ex.isGlobal === 0 || Boolean(ex.createdByUserId)
+                  return (
+                    <div
+                      key={ex.id}
+                      onClick={() => !isAlreadyInSession && handleAddExercise(ex)}
+                      className={`w-full flex justify-between items-center gap-2 p-2.5 rounded-md text-left border transition-all text-xs ${
+                        isAlreadyInSession
+                          ? 'border-lime-600/30 dark:border-[#D4FF00]/30 bg-lime-500/5 dark:bg-[#D4FF00]/5 text-slate-500 dark:text-white/50 cursor-default'
+                          : 'border-slate-200 dark:border-white/5 hover:bg-slate-100 dark:hover:bg-white/[0.04] text-slate-900 dark:text-white cursor-pointer'
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold truncate flex items-center gap-1.5">
+                          <span className="truncate">{ex.name}</span>
+                          {isAlreadyInSession && (
+                            <span className="text-[9px] font-mono font-bold text-lime-700 dark:text-[#D4FF00] uppercase">
+                              (Added)
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <span className="chip py-0 px-2 text-[8px]">{ex.category}</span>
+                        {isCustom && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={(e) => handleOpenEditCustomModal(ex, e)}
+                              className="p-1 rounded hover:bg-slate-200 dark:hover:bg-white/10 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition"
+                              title="Edit custom exercise"
+                              aria-label={`Edit ${ex.name}`}
+                            >
+                              <span className="material-symbols-outlined text-sm">edit</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => handleDeleteCustomExercise(ex, e)}
+                              className="p-1 rounded hover:bg-red-500/10 text-slate-400 dark:text-zinc-500 hover:text-red-500 transition"
+                              title="Delete custom exercise"
+                              aria-label={`Delete ${ex.name}`}
+                            >
+                              <span className="material-symbols-outlined text-sm">delete</span>
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })
               )}
             </div>
           </div>
@@ -536,13 +756,55 @@ function LogWorkoutPage() {
                   </button>
 
                   {/* Header */}
-                  <div className="border-b border-slate-200 dark:border-white/5 pb-2 pr-8 flex items-center gap-2">
+                  <div className="border-b border-slate-200 dark:border-white/5 pb-2 pr-8 flex flex-wrap items-center gap-2">
                     <span className="chip py-0 px-2 text-[8px] bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-600 dark:text-white/50">
                       EX #{exIdx + 1}
                     </span>
-                    <h4 className="headline-md font-bold text-slate-900 dark:text-white text-base m-0">
-                      {ex.name}
-                    </h4>
+                    <select
+                      aria-label={`Change exercise ${exIdx + 1}`}
+                      value={ex.exerciseId}
+                      onChange={(e) => {
+                        const nextId = e.target.value
+                        if (
+                          addedExercises.some(
+                            (item, idx) => idx !== exIdx && item.exerciseId === nextId,
+                          )
+                        ) {
+                          setError('That exercise is already included in this workout.')
+                          return
+                        }
+                        const found = exercisesList.find((item) => item.id === nextId)
+                        if (!found) return
+                        setError('')
+                        const updated = [...addedExercises]
+                        updated[exIdx] = {
+                          ...updated[exIdx],
+                          exerciseId: found.id,
+                          name: found.name,
+                          category: found.category,
+                          defaultUnit: found.defaultUnit || 'kg',
+                        }
+                        setAddedExercises(updated)
+                      }}
+                      className="headline-md font-bold text-slate-900 dark:text-white text-sm sm:text-base m-0 bg-transparent border border-transparent hover:border-slate-200 dark:hover:border-white/10 rounded px-1.5 py-0.5 cursor-pointer focus:outline-none focus:border-[var(--primary-container)]"
+                    >
+                      {exercisesList.map((optionEx) => {
+                        const usedElsewhere = addedExercises.some(
+                          (item, idx) => idx !== exIdx && item.exerciseId === optionEx.id,
+                        )
+                        return (
+                          <option
+                            key={optionEx.id}
+                            value={optionEx.id}
+                            disabled={usedElsewhere}
+                            className="bg-white dark:bg-[#111622] text-slate-900 dark:text-white"
+                          >
+                            {optionEx.name}
+                            {usedElsewhere ? ' (Already added)' : ''}
+                          </option>
+                        )
+                      })}
+                    </select>
                     <span className="chip chip-cyan py-0.5 px-2 text-[8px]">{ex.category}</span>
                   </div>
 
@@ -724,15 +986,25 @@ function LogWorkoutPage() {
           <div className="card max-w-md w-full p-6 border-slate-200 dark:border-white/10 space-y-4 max-h-[88vh] overflow-y-auto">
             <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/5 pb-2">
               <h3 className="headline-md text-lg font-bold text-slate-900 dark:text-white">
-                Create Custom Exercise
+                {editingCustomExerciseId ? 'Edit Custom Exercise' : 'Create Custom Exercise'}
               </h3>
               <button
-                onClick={() => setShowCustomModal(false)}
+                onClick={() => {
+                  setShowCustomModal(false)
+                  setEditingCustomExerciseId(null)
+                  setCustomModalError('')
+                }}
                 className="text-slate-500 dark:text-white/40 hover:text-slate-900 dark:hover:text-white"
               >
                 <span className="material-symbols-outlined">close</span>
               </button>
             </div>
+
+            {customModalError && (
+              <div className="p-3 rounded-md bg-red-950/40 border border-red-900 text-red-300 text-xs">
+                {customModalError}
+              </div>
+            )}
 
             <form onSubmit={handleCreateCustomExercise} className="space-y-4">
               <div className="input-group">
@@ -786,8 +1058,16 @@ function LogWorkoutPage() {
                 </div>
               </div>
 
-              <button type="submit" className="btn btn-primary w-full py-2.5 text-xs">
-                Save & Add Exercise
+              <button
+                type="submit"
+                disabled={customSaving}
+                className={`btn btn-primary w-full py-2.5 text-xs ${customSaving ? 'btn-disabled' : ''}`}
+              >
+                {customSaving
+                  ? 'Saving...'
+                  : editingCustomExerciseId
+                    ? 'Save Exercise Changes'
+                    : 'Save & Add Exercise'}
               </button>
             </form>
           </div>

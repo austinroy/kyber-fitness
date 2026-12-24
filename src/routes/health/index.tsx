@@ -511,7 +511,7 @@ function HealthDashboardPage() {
           onClick={() => setActiveMetric('weight')}
           className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 flex items-center gap-2 transition-all whitespace-nowrap rounded-t-md ${
             activeMetric === 'weight'
-              ? 'border-[var(--primary-container)] text-[var(--on-surface)] bg-[var(--surface-container-high)]'
+              ? 'border-lime-700 dark:border-[#D4FF00] text-lime-800 dark:text-[#D4FF00] bg-lime-500/10 dark:bg-[#D4FF00]/10'
               : 'border-transparent text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-[var(--link-bg-hover)]'
           }`}
         >
@@ -522,7 +522,7 @@ function HealthDashboardPage() {
           onClick={() => setActiveMetric('body_fat')}
           className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 flex items-center gap-2 transition-all whitespace-nowrap rounded-t-md ${
             activeMetric === 'body_fat'
-              ? 'border-[var(--secondary-container)] text-[var(--on-surface)] bg-[var(--surface-container-high)]'
+              ? 'border-cyan-600 dark:border-[#00F0FF] text-cyan-800 dark:text-[#00F0FF] bg-cyan-500/10 dark:bg-[#00F0FF]/10'
               : 'border-transparent text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-[var(--link-bg-hover)]'
           }`}
         >
@@ -533,7 +533,7 @@ function HealthDashboardPage() {
           onClick={() => setActiveMetric('resting_hr')}
           className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 flex items-center gap-2 transition-all whitespace-nowrap rounded-t-md ${
             activeMetric === 'resting_hr'
-              ? 'border-[var(--secondary-container)] text-[var(--on-surface)] bg-[var(--surface-container-high)]'
+              ? 'border-cyan-600 dark:border-[#00F0FF] text-cyan-800 dark:text-[#00F0FF] bg-cyan-500/10 dark:bg-[#00F0FF]/10'
               : 'border-transparent text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-[var(--link-bg-hover)]'
           }`}
         >
@@ -552,7 +552,7 @@ function HealthDashboardPage() {
           {/* Metrics History Log List */}
           <div className="card space-y-4">
             <h3 className="headline-md text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <span className="material-symbols-outlined text-[var(--primary-container)]">
+              <span className="material-symbols-outlined text-lime-700 dark:text-[#D4FF00]">
                 receipt_long
               </span>
               History
@@ -675,7 +675,7 @@ function HealthDashboardPage() {
         <div className="lg:col-span-1 space-y-6">
           <div className="card space-y-4">
             <h3 className="headline-md text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <span className="material-symbols-outlined text-[var(--primary-container)]">
+              <span className="material-symbols-outlined text-lime-700 dark:text-[#D4FF00]">
                 add_box
               </span>
               Log Entry
@@ -761,7 +761,7 @@ function HealthDashboardPage() {
           {/* Metric Core Technical Advice Info Box */}
           <div className="card border-slate-200 dark:border-white/5 space-y-3">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[var(--primary-container)]">
+              <span className="material-symbols-outlined text-lime-700 dark:text-[#D4FF00]">
                 info
               </span>
               <h4 className="headline-md font-bold text-slate-900 dark:text-white text-xs uppercase tracking-wider m-0">

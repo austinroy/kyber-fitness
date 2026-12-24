@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import {
   getCurrentUserProfile,
   getWorkoutSessionsHistory,
+  deleteWorkoutSession,
   logHealthMetric,
   getClientAssignedPrograms,
   getTrainerClientsList,
@@ -43,6 +44,22 @@ function DashboardPage() {
   const [notes, setNotes] = useState('')
   const [logSuccess, setLogSuccess] = useState(false)
   const [logging, setLogging] = useState(false)
+  const [deletingSessionId, setDeletingSessionId] = useState<string | null>(null)
+
+  const handleDeleteWorkout = async (sessionId: string) => {
+    if (!window.confirm('Are you sure you want to delete this workout session?')) {
+      return
+    }
+    setDeletingSessionId(sessionId)
+    try {
+      await deleteWorkoutSession({ data: { sessionId } })
+      setWorkouts((prev) => prev.filter((item) => item.id !== sessionId))
+    } catch (err) {
+      console.error(err)
+    } finally {
+      setDeletingSessionId(null)
+    }
+  }
 
   useEffect(() => {
     if (isLoaded) {
@@ -445,12 +462,29 @@ function DashboardPage() {
                         )}
                       </p>
                     </div>
-                    <Link
-                      to={`/workouts/${sess.id}`}
-                      className="btn btn-secondary py-1 px-3 text-xs w-full sm:w-auto"
-                    >
-                      Details
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
+                      <Link
+                        to={`/workouts/${sess.id}`}
+                        className="btn btn-secondary py-1 px-3 text-xs flex-1 sm:flex-initial"
+                      >
+                        Details
+                      </Link>
+                      <Link
+                        to="/workouts/new"
+                        search={{ sessionId: sess.id }}
+                        className="btn btn-secondary py-1 px-3 text-xs flex-1 sm:flex-initial"
+                      >
+                        Edit
+                      </Link>
+                      <button
+                        type="button"
+                        disabled={deletingSessionId === sess.id}
+                        onClick={() => handleDeleteWorkout(sess.id)}
+                        className="btn btn-danger py-1 px-3 text-xs flex-1 sm:flex-initial"
+                      >
+                        {deletingSessionId === sess.id ? '...' : 'Delete'}
+                      </button>
+                    </div>
                   </div>
 
                   {/* Exercises list summary */}

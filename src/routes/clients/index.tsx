@@ -389,7 +389,7 @@ function TrainerClientsPage() {
         <div className="lg:col-span-1 space-y-6">
           {/* Invite Form */}
           <div className="card space-y-4">
-            <h3 className="headline-md text-base font-bold text-white flex items-center gap-2">
+            <h3 className="headline-md text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <span className="material-symbols-outlined text-[var(--primary-container)]">
                 person_add
               </span>
@@ -437,7 +437,7 @@ function TrainerClientsPage() {
 
           {/* Active / Pending registry lists */}
           <div className="card space-y-4">
-            <h3 className="headline-md text-base font-bold text-white flex items-center gap-2">
+            <h3 className="headline-md text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <span className="material-symbols-outlined text-[var(--secondary-container)]">
                 assignment_ind
               </span>
@@ -456,12 +456,12 @@ function TrainerClientsPage() {
                     onClick={() => setSelectedClientId(rel.client.id)}
                     className={`w-full flex items-center justify-between p-3 rounded-md border transition-all text-left ${
                       selectedClientId === rel.client.id
-                        ? 'bg-white/[0.04] border-[var(--primary-container)]'
-                        : 'bg-white/[0.01] border-white/5 hover:bg-white/[0.02]'
+                        ? 'bg-lime-500/10 dark:bg-white/[0.04] border-[var(--primary-container)]'
+                        : 'bg-slate-50 dark:bg-white/[0.01] border-slate-200 dark:border-white/5 hover:bg-slate-100 dark:hover:bg-white/[0.02]'
                     }`}
                   >
                     <div>
-                      <h4 className="text-white font-bold text-sm m-0 leading-none">
+                      <h4 className="text-slate-900 dark:text-white font-bold text-sm m-0 leading-none">
                         {rel.client.name}
                       </h4>
                       <p className="text-[10px] text-[var(--on-surface-variant)] m-0 mt-1">
@@ -475,17 +475,17 @@ function TrainerClientsPage() {
                 {pendingPartnerships.map((rel) => (
                   <div
                     key={rel.client.id}
-                    className="w-full flex items-center justify-between p-3 rounded-md border bg-white/[0.01] border-white/5 opacity-60"
+                    className="w-full flex items-center justify-between p-3 rounded-md border bg-slate-50 dark:bg-white/[0.01] border-slate-200 dark:border-white/5 opacity-60"
                   >
                     <div>
-                      <h4 className="text-white/80 font-semibold text-sm m-0 leading-none">
+                      <h4 className="text-slate-700 dark:text-white/80 font-semibold text-sm m-0 leading-none">
                         {rel.client.name}
                       </h4>
                       <p className="text-[10px] text-[var(--on-surface-variant)] m-0 mt-1">
                         {rel.client.email}
                       </p>
                     </div>
-                    <span className="chip py-0 px-2 text-[8px] bg-white/5 border-white/10 text-white/50">
+                    <span className="chip py-0 px-2 text-[8px] bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-600 dark:text-white/50">
                       PENDING
                     </span>
                   </div>
@@ -499,10 +499,12 @@ function TrainerClientsPage() {
         <div className="lg:col-span-2 space-y-6">
           {!selectedClientId ? (
             <div className="card text-center py-24 border-dashed flex flex-col items-center justify-center">
-              <span className="material-symbols-outlined text-white/10 text-6xl mb-3">
+              <span className="material-symbols-outlined text-slate-300 dark:text-white/10 text-6xl mb-3">
                 monitoring
               </span>
-              <h4 className="headline-md font-bold text-white/50 text-base">Select a Client</h4>
+              <h4 className="headline-md font-bold text-slate-500 dark:text-white/50 text-base">
+                Select a Client
+              </h4>
               <p className="body-md text-[var(--on-surface-variant)] text-xs mt-1 max-w-sm">
                 Click on any active client in the list to view their workout history, health
                 metrics, and coaching notes.
@@ -515,10 +517,10 @@ function TrainerClientsPage() {
                 {/* Visual glow indicator */}
                 <div className="absolute top-0 right-0 w-24 h-24 bg-[var(--primary-container)] rounded-full blur-[60px] opacity-10"></div>
 
-                <div className="flex flex-wrap justify-between items-start gap-4 border-b border-white/5 pb-4">
+                <div className="flex flex-wrap justify-between items-start gap-4 border-b border-slate-200 dark:border-white/5 pb-4">
                   <div>
                     <div className="chip chip-cyan mb-1.5">CAN VIEW HEALTH DATA</div>
-                    <h2 className="headline-lg text-2xl font-black text-white m-0 uppercase">
+                    <h2 className="headline-lg text-2xl font-black text-slate-900 dark:text-white m-0 uppercase">
                       {selectedRel?.client.name}
                     </h2>
                     <p className="body-md text-[var(--on-surface-variant)] text-xs m-0">
@@ -540,57 +542,59 @@ function TrainerClientsPage() {
 
                 {/* Bio Grid */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
-                  <div className="p-3 bg-white/[0.02] border border-white/5 rounded">
+                  <div className="p-3 bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 rounded">
                     <span className="text-[var(--on-surface-variant)] block">Height</span>
-                    <span className="text-white font-bold text-sm block mt-1">
+                    <span className="text-slate-900 dark:text-white font-bold text-sm block mt-1">
                       {selectedRel?.profile.height || '--'} cm
                     </span>
                   </div>
-                  <div className="p-3 bg-white/[0.02] border border-white/5 rounded">
+                  <div className="p-3 bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 rounded">
                     <span className="text-[var(--on-surface-variant)] block">Date of Birth</span>
-                    <span className="text-white font-bold text-sm block mt-1">
+                    <span className="text-slate-900 dark:text-white font-bold text-sm block mt-1">
                       {selectedRel?.profile.dateOfBirth || '--'}
                     </span>
                   </div>
-                  <div className="p-3 bg-white/[0.02] border border-white/5 rounded">
+                  <div className="p-3 bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 rounded">
                     <span className="text-[var(--on-surface-variant)] block">Activity Level</span>
-                    <span className="text-white font-bold text-sm block mt-1 capitalize">
+                    <span className="text-slate-900 dark:text-white font-bold text-sm block mt-1 capitalize">
                       {selectedRel?.profile.activityLevel || '--'}
                     </span>
                   </div>
-                  <div className="p-3 bg-white/[0.02] border border-white/5 rounded">
+                  <div className="p-3 bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 rounded">
                     <span className="text-[var(--on-surface-variant)] block">Gender</span>
-                    <span className="text-white font-bold text-sm block mt-1 capitalize">
+                    <span className="text-slate-900 dark:text-white font-bold text-sm block mt-1 capitalize">
                       {selectedRel?.profile.gender || '--'}
                     </span>
                   </div>
                 </div>
 
-                <div className="p-3.5 bg-white/[0.01] border border-white/5 rounded text-xs">
+                <div className="p-3.5 bg-slate-50 dark:bg-white/[0.01] border border-slate-200 dark:border-white/5 rounded text-xs">
                   <span className="text-[var(--on-surface-variant)] block font-semibold">
                     Fitness Goal
                   </span>
-                  <p className="text-white font-semibold mt-1.5 mb-0 text-sm leading-relaxed">
+                  <p className="text-slate-900 dark:text-white font-semibold mt-1.5 mb-0 text-sm leading-relaxed">
                     {selectedRel?.profile.fitnessGoal || 'No goal specified yet.'}
                   </p>
                 </div>
 
                 {selectedRel?.profile.notes && (
-                  <div className="p-3.5 bg-yellow-950/20 border border-yellow-900/30 rounded text-xs text-[var(--on-surface-variant)]">
-                    <span className="text-yellow-400 font-bold block mb-1">Health Notes:</span>
+                  <div className="p-3.5 bg-amber-50 dark:bg-yellow-950/20 border border-amber-200 dark:border-yellow-900/30 rounded text-xs text-[var(--on-surface-variant)]">
+                    <span className="text-amber-700 dark:text-yellow-400 font-bold block mb-1">
+                      Health Notes:
+                    </span>
                     {selectedRel.profile.notes}
                   </div>
                 )}
               </div>
 
               {/* Console Tabs */}
-              <div className="flex border-b border-white/5 gap-2 overflow-x-auto pb-px whitespace-nowrap">
+              <div className="flex border-b border-[var(--line)] gap-2 overflow-x-auto pb-px whitespace-nowrap">
                 <button
                   onClick={() => setDetailTab('workouts')}
-                  className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 flex items-center gap-2 transition-all ${
+                  className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 flex items-center gap-2 transition-all rounded-t-md ${
                     detailTab === 'workouts'
-                      ? 'border-[var(--primary-container)] text-white bg-white/[0.02]'
-                      : 'border-transparent text-[var(--on-surface-variant)] hover:text-white'
+                      ? 'border-lime-700 dark:border-[#D4FF00] text-lime-800 dark:text-[#D4FF00] bg-lime-500/10 dark:bg-[#D4FF00]/10'
+                      : 'border-transparent text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-[var(--link-bg-hover)]'
                   }`}
                 >
                   <span className="material-symbols-outlined text-sm">fitness_center</span>
@@ -598,10 +602,10 @@ function TrainerClientsPage() {
                 </button>
                 <button
                   onClick={() => setDetailTab('health')}
-                  className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 flex items-center gap-2 transition-all ${
+                  className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 flex items-center gap-2 transition-all rounded-t-md ${
                     detailTab === 'health'
-                      ? 'border-[var(--secondary-container)] text-white bg-white/[0.02]'
-                      : 'border-transparent text-[var(--on-surface-variant)] hover:text-white'
+                      ? 'border-cyan-600 dark:border-[#00F0FF] text-cyan-800 dark:text-[#00F0FF] bg-cyan-500/10 dark:bg-[#00F0FF]/10'
+                      : 'border-transparent text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-[var(--link-bg-hover)]'
                   }`}
                 >
                   <span className="material-symbols-outlined text-sm">monitoring</span>
@@ -609,10 +613,10 @@ function TrainerClientsPage() {
                 </button>
                 <button
                   onClick={() => setDetailTab('notes')}
-                  className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 flex items-center gap-2 transition-all ${
+                  className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 flex items-center gap-2 transition-all rounded-t-md ${
                     detailTab === 'notes'
-                      ? 'border-[var(--primary-container)] text-white bg-white/[0.02]'
-                      : 'border-transparent text-[var(--on-surface-variant)] hover:text-white'
+                      ? 'border-lime-700 dark:border-[#D4FF00] text-lime-800 dark:text-[#D4FF00] bg-lime-500/10 dark:bg-[#D4FF00]/10'
+                      : 'border-transparent text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-[var(--link-bg-hover)]'
                   }`}
                 >
                   <span className="material-symbols-outlined text-sm">clinical_notes</span>
@@ -620,10 +624,10 @@ function TrainerClientsPage() {
                 </button>
                 <button
                   onClick={() => setDetailTab('sync')}
-                  className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 flex items-center gap-2 transition-all ${
+                  className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 flex items-center gap-2 transition-all rounded-t-md ${
                     detailTab === 'sync'
-                      ? 'border-[var(--primary-container)] text-white bg-white/[0.02]'
-                      : 'border-transparent text-[var(--on-surface-variant)] hover:text-white'
+                      ? 'border-lime-700 dark:border-[#D4FF00] text-lime-800 dark:text-[#D4FF00] bg-lime-500/10 dark:bg-[#D4FF00]/10'
+                      : 'border-transparent text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-[var(--link-bg-hover)]'
                   }`}
                 >
                   <span className="material-symbols-outlined text-sm">add_box</span>
@@ -652,7 +656,7 @@ function TrainerClientsPage() {
                           <div key={sess.id} className="card p-4 space-y-3">
                             <div className="flex justify-between items-start gap-4">
                               <div>
-                                <h4 className="headline-md text-white font-bold text-base m-0">
+                                <h4 className="headline-md text-slate-900 dark:text-white font-bold text-base m-0">
                                   {sess.title}
                                 </h4>
                                 <p className="text-[10px] text-[var(--on-surface-variant)] m-0 mt-1 flex items-center gap-1.5">
@@ -662,7 +666,7 @@ function TrainerClientsPage() {
                                   {sess.sessionDate}
                                   {sess.durationMinutes && (
                                     <>
-                                      <span className="h-1 w-1 rounded-full bg-white/20"></span>
+                                      <span className="h-1 w-1 rounded-full bg-slate-300 dark:bg-white/20"></span>
                                       <span className="material-symbols-outlined text-[12px]">
                                         schedule
                                       </span>
@@ -671,7 +675,7 @@ function TrainerClientsPage() {
                                   )}
                                   {sess.recordedByName !== 'Self' && (
                                     <>
-                                      <span className="h-1 w-1 rounded-full bg-white/20"></span>
+                                      <span className="h-1 w-1 rounded-full bg-slate-300 dark:bg-white/20"></span>
                                       <span className="material-symbols-outlined text-[12px]">
                                         face
                                       </span>
@@ -689,7 +693,7 @@ function TrainerClientsPage() {
                             </div>
 
                             {/* Exercises overview */}
-                            <div className="flex flex-wrap gap-1.5 pt-2 border-t border-white/5">
+                            <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200 dark:border-white/5">
                               {sess.exercises.map((ex) => (
                                 <span key={ex.id} className="chip chip-cyan py-0.5 px-2 text-[9px]">
                                   {ex.name} ({ex.sets.length} sets)
@@ -705,15 +709,15 @@ function TrainerClientsPage() {
                   {detailTab === 'health' && (
                     <div className="space-y-6">
                       {/* Metric type selectors */}
-                      <div className="flex gap-2 bg-white/[0.02] p-1 rounded-md max-w-sm">
+                      <div className="flex gap-2 bg-slate-100 dark:bg-white/[0.02] p-1 rounded-md max-w-sm border border-slate-200 dark:border-white/5">
                         {(['weight', 'body_fat', 'resting_hr'] as const).map((type) => (
                           <button
                             key={type}
                             onClick={() => setActiveMetricType(type)}
                             className={`flex-1 py-1 px-2.5 text-[10px] font-bold uppercase rounded transition-all ${
                               activeMetricType === type
-                                ? 'bg-[var(--surface-container-high)] text-white'
-                                : 'text-[var(--on-surface-variant)] hover:text-white'
+                                ? 'bg-white dark:bg-[var(--surface-container-high)] text-slate-900 dark:text-white shadow-xs'
+                                : 'text-[var(--on-surface-variant)] hover:text-slate-900 dark:hover:text-white'
                             }`}
                           >
                             {type === 'weight'
@@ -737,7 +741,7 @@ function TrainerClientsPage() {
                         ) : (
                           <table className="w-full text-left text-xs border-collapse">
                             <thead>
-                              <tr className="border-b border-white/5 text-[var(--on-surface-variant)]">
+                              <tr className="border-b border-slate-200 dark:border-white/5 text-[var(--on-surface-variant)]">
                                 <th className="py-2">Date</th>
                                 <th className="py-2">Value</th>
                                 <th className="py-2">Source</th>
@@ -746,11 +750,14 @@ function TrainerClientsPage() {
                             </thead>
                             <tbody>
                               {selectedClientMetrics.map((m) => (
-                                <tr key={m.id} className="border-b border-white/[0.02]">
-                                  <td className="py-2.5 font-semibold text-white">
+                                <tr
+                                  key={m.id}
+                                  className="border-b border-slate-100 dark:border-white/[0.02]"
+                                >
+                                  <td className="py-2.5 font-semibold text-slate-900 dark:text-white">
                                     {new Date(m.recordedAt).toLocaleDateString()}
                                   </td>
-                                  <td className="py-2.5 font-bold text-white text-sm">
+                                  <td className="py-2.5 font-bold text-slate-900 dark:text-white text-sm">
                                     {m.value} {m.unit}
                                   </td>
                                   <td className="py-2.5 text-[var(--on-surface-variant)]">
@@ -771,7 +778,7 @@ function TrainerClientsPage() {
                   {detailTab === 'notes' && (
                     <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
                       <div className="card space-y-4">
-                        <h3 className="headline-md text-base font-bold text-white flex items-center gap-2">
+                        <h3 className="headline-md text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                           <span className="material-symbols-outlined text-[var(--primary-container)]">
                             edit_note
                           </span>
@@ -779,7 +786,7 @@ function TrainerClientsPage() {
                         </h3>
 
                         {noteStatus && (
-                          <div className="p-3 text-xs rounded bg-white/[0.03] border border-white/10 text-[var(--on-surface)]">
+                          <div className="p-3 text-xs rounded bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-[var(--on-surface)]">
                             {noteStatus}
                           </div>
                         )}
@@ -848,7 +855,7 @@ function TrainerClientsPage() {
                             <div key={note.id} className="card p-4 space-y-3">
                               <div className="flex justify-between items-start gap-3">
                                 <div>
-                                  <h4 className="headline-md text-white font-bold text-base m-0">
+                                  <h4 className="headline-md text-slate-900 dark:text-white font-bold text-base m-0">
                                     {note.pinned === 1 ? 'Pinned: ' : ''}
                                     {note.title}
                                   </h4>
@@ -889,7 +896,7 @@ function TrainerClientsPage() {
 
                   {detailTab === 'sync' && (
                     <div className="card space-y-4">
-                      <h3 className="headline-md text-base font-bold text-white flex items-center gap-2">
+                      <h3 className="headline-md text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                         <span className="material-symbols-outlined text-[var(--primary-container)]">
                           add_box
                         </span>
@@ -917,7 +924,7 @@ function TrainerClientsPage() {
                             <select
                               value={activeMetricType}
                               onChange={(e) => setActiveMetricType(e.target.value as any)}
-                              className="input-field bg-[var(--surface-container-lowest)] text-white text-xs w-full py-2"
+                              className="input-field bg-[var(--surface-container-lowest)] text-slate-900 dark:text-white text-xs w-full py-2"
                             >
                               <option value="weight">Body Weight</option>
                               <option value="body_fat">Body Fat %</option>

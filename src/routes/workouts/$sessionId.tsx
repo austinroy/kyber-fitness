@@ -172,11 +172,18 @@ function WorkoutSessionDetailPage() {
           <Link to="/workouts" className="btn btn-secondary text-xs py-1.5 px-3">
             Back
           </Link>
+          <Link
+            to="/workouts/new"
+            search={{ sessionId: session.id }}
+            className="btn btn-secondary text-xs py-1.5 px-3"
+          >
+            Edit Exercises & Sets
+          </Link>
           <button
             className="btn btn-secondary text-xs py-1.5 px-3"
             onClick={() => setIsEditing((value) => !value)}
           >
-            {isEditing ? 'Close Edit' : 'Edit'}
+            {isEditing ? 'Close Quick Edit' : 'Quick Edit Details'}
           </button>
           <button
             className="btn btn-danger text-xs py-1.5 px-3"
