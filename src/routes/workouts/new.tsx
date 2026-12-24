@@ -14,6 +14,7 @@ import {
   getAssignedWorkoutProgramDetails,
 } from '../../lib/actions'
 import DatePicker from '../../components/DatePicker'
+import ConfirmDialog from '../../components/ConfirmDialog'
 import type {
   AssignedWorkoutProgramDetails,
   ExerciseRecord,
@@ -72,6 +73,8 @@ function LogWorkoutPage() {
   const [customUnit, setCustomUnit] = useState('kg')
   const [customModalError, setCustomModalError] = useState('')
   const [customSaving, setCustomSaving] = useState(false)
+  const [pendingDeleteExercise, setPendingDeleteExercise] = useState<ExerciseRecord | null>(null)
+  const [deletingExercise, setDeletingExercise] = useState(false)
 
   // Search states
   const [searchQuery, setSearchQuery] = useState('')
@@ -258,10 +261,16 @@ function LogWorkoutPage() {
     setShowCustomModal(true)
   }
 
-  const handleDeleteCustomExercise = async (ex: ExerciseRecord, e: React.MouseEvent) => {
+  const handleRequestDeleteCustomExercise = (ex: ExerciseRecord, e: React.MouseEvent) => {
     e.stopPropagation()
-    if (!window.confirm(`Delete custom exercise "${ex.name}"?`)) return
+    setPendingDeleteExercise(ex)
+  }
 
+  const handleConfirmDeleteCustomExercise = async () => {
+    if (!pendingDeleteExercise) return
+    const ex = pendingDeleteExercise
+
+    setDeletingExercise(true)
     try {
       const res = await deleteCustomExercise({ data: { exerciseId: ex.id } })
       if (res && res.success) {
@@ -271,10 +280,13 @@ function LogWorkoutPage() {
             .filter((item) => item.exerciseId !== ex.id)
             .map((item, idx) => ({ ...item, orderIndex: idx })),
         )
+        setPendingDeleteExercise(null)
       }
     } catch (err: unknown) {
       console.error(err)
       setError(err instanceof Error ? err.message : 'Could not delete custom exercise.')
+    } finally {
+      setDeletingExercise(false)
     }
   }
 
@@ -781,7 +793,7 @@ function LogWorkoutPage() {
                             </button>
                             <button
                               type="button"
-                              onClick={(e) => handleDeleteCustomExercise(ex, e)}
+                              onClick={(e) => handleRequestDeleteCustomExercise(ex, e)}
                               className="p-1 rounded hover:bg-red-500/10 text-slate-400 dark:text-zinc-500 hover:text-red-500 transition"
                               title="Delete custom exercise"
                               aria-label={`Delete ${ex.name}`}
@@ -847,51 +859,9 @@ function LogWorkoutPage() {
                     <span className="chip py-0 px-2 text-[8px] bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-600 dark:text-white/50">
                       EX #{exIdx + 1}
                     </span>
-                    <select
-                      aria-label={`Change exercise ${exIdx + 1}`}
-                      value={ex.exerciseId}
-                      onChange={(e) => {
-                        const nextId = e.target.value
-                        if (
-                          addedExercises.some(
-                            (item, idx) => idx !== exIdx && item.exerciseId === nextId,
-                          )
-                        ) {
-                          setError('That exercise is already included in this workout.')
-                          return
-                        }
-                        const found = exercisesList.find((item) => item.id === nextId)
-                        if (!found) return
-                        setError('')
-                        const updated = [...addedExercises]
-                        updated[exIdx] = {
-                          ...updated[exIdx],
-                          exerciseId: found.id,
-                          name: found.name,
-                          category: found.category,
-                          defaultUnit: found.defaultUnit || 'kg',
-                        }
-                        setAddedExercises(updated)
-                      }}
-                      className="headline-md font-bold text-slate-900 dark:text-white text-sm sm:text-base m-0 bg-transparent border border-transparent hover:border-slate-200 dark:hover:border-white/10 rounded px-1.5 py-0.5 cursor-pointer focus:outline-none focus:border-[var(--primary-container)]"
-                    >
-                      {exercisesList.map((optionEx) => {
-                        const usedElsewhere = addedExercises.some(
-                          (item, idx) => idx !== exIdx && item.exerciseId === optionEx.id,
-                        )
-                        return (
-                          <option
-                            key={optionEx.id}
-                            value={optionEx.id}
-                            disabled={usedElsewhere}
-                            className="bg-white dark:bg-[#111622] text-slate-900 dark:text-white"
-                          >
-                            {optionEx.name}
-                            {usedElsewhere ? ' (Already added)' : ''}
-                          </option>
-                        )
-                      })}
-                    </select>
+                    <h3 className="headline-md font-bold text-slate-900 dark:text-white text-sm sm:text-base m-0">
+                      {ex.name}
+                    </h3>
                     <span className="chip chip-cyan py-0.5 px-2 text-[8px]">{ex.category}</span>
                   </div>
 
@@ -1201,6 +1171,20 @@ function LogWorkoutPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteExercise)}
+        title="Delete Custom Exercise"
+        description={
+          pendingDeleteExercise
+            ? `Are you sure you want to delete custom exercise "${pendingDeleteExercise.name}"? This action cannot be undone.`
+            : ''
+        }
+        confirmLabel="Delete Exercise"
+        loading={deletingExercise}
+        onConfirm={handleConfirmDeleteCustomExercise}
+        onCancel={() => setPendingDeleteExercise(null)}
+      />
     </div>
   )
 }
