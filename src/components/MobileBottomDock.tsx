@@ -23,10 +23,13 @@ export default function MobileBottomDock({
         {/* 1. Dashboard */}
         <Link
           to="/dashboard"
-          className="flex flex-col items-center justify-center py-1 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition group"
-          activeProps={{
+          className="flex flex-col items-center justify-center py-1 transition group"
+          inactiveProps={{
             className:
-              'flex flex-col items-center justify-center py-1 text-lime-700 dark:text-[#D4FF00] font-bold',
+              'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white',
+          }}
+          activeProps={{
+            className: 'text-lime-700 dark:text-[#D4FF00] font-bold',
           }}
         >
           <span
@@ -41,10 +44,13 @@ export default function MobileBottomDock({
         {/* 2. Workouts (Core Action) */}
         <Link
           to="/workouts"
-          className="flex flex-col items-center justify-center py-1 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition group"
-          activeProps={{
+          className="flex flex-col items-center justify-center py-1 transition group"
+          inactiveProps={{
             className:
-              'flex flex-col items-center justify-center py-1 text-lime-700 dark:text-[#D4FF00] font-bold',
+              'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white',
+          }}
+          activeProps={{
+            className: 'text-lime-700 dark:text-[#D4FF00] font-bold',
           }}
         >
           <span
@@ -61,10 +67,13 @@ export default function MobileBottomDock({
           (isTrainer ? (
             <Link
               to="/clients"
-              className="flex flex-col items-center justify-center py-1 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition group"
-              activeProps={{
+              className="flex flex-col items-center justify-center py-1 transition group"
+              inactiveProps={{
                 className:
-                  'flex flex-col items-center justify-center py-1 text-cyan-700 dark:text-[#00F0FF] font-bold',
+                  'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white',
+              }}
+              activeProps={{
+                className: 'text-cyan-700 dark:text-[#00F0FF] font-bold',
               }}
             >
               <span
@@ -78,10 +87,13 @@ export default function MobileBottomDock({
           ) : (
             <Link
               to="/my-trainers"
-              className="flex flex-col items-center justify-center py-1 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition group"
-              activeProps={{
+              className="flex flex-col items-center justify-center py-1 transition group"
+              inactiveProps={{
                 className:
-                  'flex flex-col items-center justify-center py-1 text-cyan-700 dark:text-[#00F0FF] font-bold',
+                  'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white',
+              }}
+              activeProps={{
+                className: 'text-cyan-700 dark:text-[#00F0FF] font-bold',
               }}
             >
               <span
@@ -97,10 +109,13 @@ export default function MobileBottomDock({
         {/* 4. Health Biometrics */}
         <Link
           to="/health"
-          className="flex flex-col items-center justify-center py-1 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition group"
-          activeProps={{
+          className="flex flex-col items-center justify-center py-1 transition group"
+          inactiveProps={{
             className:
-              'flex flex-col items-center justify-center py-1 text-cyan-700 dark:text-[#00F0FF] font-bold',
+              'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white',
+          }}
+          activeProps={{
+            className: 'text-cyan-700 dark:text-[#00F0FF] font-bold',
           }}
         >
           <span
@@ -120,10 +135,13 @@ export default function MobileBottomDock({
               ? `Settings (${receivedNotifications} unread notifications)`
               : 'Settings'
           }
-          className="flex flex-col items-center justify-center py-1 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition group relative"
-          activeProps={{
+          className="flex flex-col items-center justify-center py-1 transition group relative"
+          inactiveProps={{
             className:
-              'flex flex-col items-center justify-center py-1 text-lime-700 dark:text-[#D4FF00] font-bold relative',
+              'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white',
+          }}
+          activeProps={{
+            className: 'text-lime-700 dark:text-[#D4FF00] font-bold',
           }}
         >
           <span

@@ -460,7 +460,9 @@ function AppLayout() {
         <main
           id="main-content"
           tabIndex={-1}
-          className="main-content flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-8 min-w-0 outline-none"
+          className={`main-content flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-8 min-w-0 outline-none ${
+            navLayout !== 'sidebar' || !isSignedIn ? '!pt-2 sm:!pt-4' : ''
+          }`}
         >
           <Outlet />
         </main>

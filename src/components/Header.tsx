@@ -69,8 +69,8 @@ export default function Header({
     <div
       className={
         isFloating
-          ? 'sticky top-3 z-50 px-3 sm:px-4 mb-6 transition-all duration-300'
-          : 'sticky top-0 z-50 w-full mb-6 transition-all duration-300'
+          ? 'sticky top-3 z-50 px-3 sm:px-4 pt-3 sm:pt-4 mb-2 transition-all duration-300'
+          : 'sticky top-0 z-50 w-full transition-all duration-300'
       }
     >
       <header
@@ -107,34 +107,46 @@ export default function Header({
         <SignedIn>
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-1 bg-slate-100/90 dark:bg-white/[0.03] p-1 rounded-xl border border-slate-200 dark:border-white/5 text-xs font-semibold"
+            className="hidden md:flex items-center gap-6 text-xs font-semibold"
           >
             <Link
               to="/dashboard"
-              className="px-3 py-1.5 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/5 transition"
+              className="py-1.5 border-b-2 transition"
+              inactiveProps={{
+                className:
+                  'border-transparent text-slate-700 dark:text-zinc-200 hover:text-lime-700 dark:hover:text-[#D4FF00]',
+              }}
               activeProps={{
                 className:
-                  'px-3 py-1.5 rounded-lg bg-[#D4FF00] text-black font-extrabold shadow-sm',
+                  'border-lime-700 dark:border-[#D4FF00] text-lime-700 dark:text-[#D4FF00] font-bold',
               }}
             >
               Dashboard
             </Link>
             <Link
               to="/workouts"
-              className="px-3 py-1.5 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/5 transition"
+              className="py-1.5 border-b-2 transition"
+              inactiveProps={{
+                className:
+                  'border-transparent text-slate-700 dark:text-zinc-200 hover:text-lime-700 dark:hover:text-[#D4FF00]',
+              }}
               activeProps={{
                 className:
-                  'px-3 py-1.5 rounded-lg bg-[#D4FF00] text-black font-extrabold shadow-sm',
+                  'border-lime-700 dark:border-[#D4FF00] text-lime-700 dark:text-[#D4FF00] font-bold',
               }}
             >
               Workouts
             </Link>
             <Link
               to="/health"
-              className="px-3 py-1.5 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/5 transition"
+              className="py-1.5 border-b-2 transition"
+              inactiveProps={{
+                className:
+                  'border-transparent text-slate-700 dark:text-zinc-200 hover:text-cyan-700 dark:hover:text-[#00F0FF]',
+              }}
               activeProps={{
                 className:
-                  'px-3 py-1.5 rounded-lg bg-[#00F0FF] text-black font-extrabold shadow-sm',
+                  'border-cyan-700 dark:border-[#00F0FF] text-cyan-700 dark:text-[#00F0FF] font-bold',
               }}
             >
               Health
@@ -143,20 +155,28 @@ export default function Header({
               <>
                 <Link
                   to="/clients"
-                  className="px-3 py-1.5 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/5 transition"
+                  className="py-1.5 border-b-2 transition"
+                  inactiveProps={{
+                    className:
+                      'border-transparent text-slate-700 dark:text-zinc-200 hover:text-cyan-700 dark:hover:text-[#00F0FF]',
+                  }}
                   activeProps={{
                     className:
-                      'px-3 py-1.5 rounded-lg bg-[#00F0FF] text-black font-extrabold shadow-sm',
+                      'border-cyan-700 dark:border-[#00F0FF] text-cyan-700 dark:text-[#00F0FF] font-bold',
                   }}
                 >
                   Clients
                 </Link>
                 <Link
                   to="/programs"
-                  className="px-3 py-1.5 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/5 transition"
+                  className="py-1.5 border-b-2 transition"
+                  inactiveProps={{
+                    className:
+                      'border-transparent text-slate-700 dark:text-zinc-200 hover:text-cyan-700 dark:hover:text-[#00F0FF]',
+                  }}
                   activeProps={{
                     className:
-                      'px-3 py-1.5 rounded-lg bg-[#00F0FF] text-black font-extrabold shadow-sm',
+                      'border-cyan-700 dark:border-[#00F0FF] text-cyan-700 dark:text-[#00F0FF] font-bold',
                   }}
                 >
                   Programs
@@ -165,10 +185,14 @@ export default function Header({
             ) : dbUser ? (
               <Link
                 to="/my-trainers"
-                className="px-3 py-1.5 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/5 transition"
+                className="py-1.5 border-b-2 transition"
+                inactiveProps={{
+                  className:
+                    'border-transparent text-slate-700 dark:text-zinc-200 hover:text-cyan-700 dark:hover:text-[#00F0FF]',
+                }}
                 activeProps={{
                   className:
-                    'px-3 py-1.5 rounded-lg bg-[#00F0FF] text-black font-extrabold shadow-sm',
+                    'border-cyan-700 dark:border-[#00F0FF] text-cyan-700 dark:text-[#00F0FF] font-bold',
                 }}
               >
                 Trainers
@@ -323,10 +347,14 @@ export default function Header({
               <Link
                 to="/dashboard"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04] transition"
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition"
+                inactiveProps={{
+                  className:
+                    'font-semibold text-slate-800 dark:text-zinc-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04]',
+                }}
                 activeProps={{
                   className:
-                    'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-lime-500/15 dark:bg-[#D4FF00]/15 text-lime-800 dark:text-[#D4FF00] border-l-2 border-lime-600 dark:border-[#D4FF00]',
+                    'font-bold bg-lime-500/15 dark:bg-[#D4FF00]/15 text-lime-800 dark:text-[#D4FF00] border-l-2 border-lime-700 dark:border-[#D4FF00]',
                 }}
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-lg">
@@ -337,10 +365,14 @@ export default function Header({
               <Link
                 to="/workouts"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04] transition"
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition"
+                inactiveProps={{
+                  className:
+                    'font-semibold text-slate-800 dark:text-zinc-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04]',
+                }}
                 activeProps={{
                   className:
-                    'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-lime-500/15 dark:bg-[#D4FF00]/15 text-lime-800 dark:text-[#D4FF00] border-l-2 border-lime-600 dark:border-[#D4FF00]',
+                    'font-bold bg-lime-500/15 dark:bg-[#D4FF00]/15 text-lime-800 dark:text-[#D4FF00] border-l-2 border-lime-700 dark:border-[#D4FF00]',
                 }}
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-lg">
@@ -351,10 +383,14 @@ export default function Header({
               <Link
                 to="/health"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04] transition"
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition"
+                inactiveProps={{
+                  className:
+                    'font-semibold text-slate-800 dark:text-zinc-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04]',
+                }}
                 activeProps={{
                   className:
-                    'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-cyan-800 dark:text-[#00F0FF] bg-cyan-500/15 dark:bg-[#00F0FF]/15 border-l-2 border-cyan-600 dark:border-[#00F0FF]',
+                    'font-bold text-cyan-800 dark:text-[#00F0FF] bg-cyan-500/15 dark:bg-[#00F0FF]/15 border-l-2 border-cyan-700 dark:border-[#00F0FF]',
                 }}
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-lg">
@@ -368,10 +404,14 @@ export default function Header({
                   <Link
                     to="/clients"
                     onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04] transition"
+                    className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition"
+                    inactiveProps={{
+                      className:
+                        'font-semibold text-slate-800 dark:text-zinc-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04]',
+                    }}
                     activeProps={{
                       className:
-                        'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-cyan-800 dark:text-[#00F0FF] bg-cyan-500/15 dark:bg-[#00F0FF]/15 border-l-2 border-cyan-600 dark:border-[#00F0FF]',
+                        'font-bold text-cyan-800 dark:text-[#00F0FF] bg-cyan-500/15 dark:bg-[#00F0FF]/15 border-l-2 border-cyan-700 dark:border-[#00F0FF]',
                     }}
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-lg">
@@ -382,10 +422,14 @@ export default function Header({
                   <Link
                     to="/programs"
                     onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04] transition"
+                    className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition"
+                    inactiveProps={{
+                      className:
+                        'font-semibold text-slate-800 dark:text-zinc-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04]',
+                    }}
                     activeProps={{
                       className:
-                        'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-cyan-800 dark:text-[#00F0FF] bg-cyan-500/15 dark:bg-[#00F0FF]/15 border-l-2 border-cyan-600 dark:border-[#00F0FF]',
+                        'font-bold text-cyan-800 dark:text-[#00F0FF] bg-cyan-500/15 dark:bg-[#00F0FF]/15 border-l-2 border-cyan-700 dark:border-[#00F0FF]',
                     }}
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-lg">
@@ -398,10 +442,14 @@ export default function Header({
                 <Link
                   to="/my-trainers"
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04] transition"
+                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition"
+                  inactiveProps={{
+                    className:
+                      'font-semibold text-slate-800 dark:text-zinc-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04]',
+                  }}
                   activeProps={{
                     className:
-                      'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-cyan-800 dark:text-[#00F0FF] bg-cyan-500/15 dark:bg-[#00F0FF]/15 border-l-2 border-cyan-600 dark:border-[#00F0FF]',
+                      'font-bold text-cyan-800 dark:text-[#00F0FF] bg-cyan-500/15 dark:bg-[#00F0FF]/15 border-l-2 border-cyan-700 dark:border-[#00F0FF]',
                   }}
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-lg">
