@@ -323,9 +323,7 @@ function ProgramBuilderPage() {
       }
     } catch (err: unknown) {
       console.error(err)
-      setCustomModalError(
-        err instanceof Error ? err.message : 'Failed to save custom exercise.',
-      )
+      setCustomModalError(err instanceof Error ? err.message : 'Failed to save custom exercise.')
     } finally {
       setCustomSaving(false)
     }
@@ -377,10 +375,30 @@ function ProgramBuilderPage() {
     }
   }
 
+  useEffect(() => {
+    if (!showCustomModal) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowCustomModal(false)
+        setEditingCustomExerciseId(null)
+        setCustomModalError('')
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [showCustomModal])
+
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center min-h-[50vh]">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary-container)]"></div>
+      <div
+        role="status"
+        aria-live="polite"
+        className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center min-h-[50vh]"
+      >
+        <div
+          aria-hidden="true"
+          className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary-container)]"
+        ></div>
         <p className="body-md text-[var(--on-surface-variant)] mt-4">Loading program builder...</p>
       </div>
     )
@@ -404,12 +422,14 @@ function ProgramBuilderPage() {
         </div>
         <div className="flex gap-3">
           <button
+            type="button"
             onClick={() => navigate({ to: '/programs' })}
             className="btn btn-secondary text-xs py-2 px-4"
           >
             Cancel
           </button>
           <button
+            type="button"
             onClick={handleSaveProgram}
             disabled={saving}
             className={`btn btn-primary text-xs py-2 px-4 ${saving ? 'btn-disabled' : ''}`}
@@ -420,7 +440,10 @@ function ProgramBuilderPage() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-md bg-red-950/40 border border-red-900 text-red-300 body-md">
+        <div
+          role="alert"
+          className="p-4 rounded-md bg-red-950/40 border border-red-900 text-red-300 body-md"
+        >
           {error}
         </div>
       )}
@@ -440,6 +463,7 @@ function ProgramBuilderPage() {
             <div className="input-group">
               <input
                 type="text"
+                aria-label="Search exercises"
                 placeholder="Search exercises..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -494,6 +518,9 @@ function ProgramBuilderPage() {
                       <button
                         type="button"
                         disabled={isAlreadyInProgram}
+                        aria-label={
+                          isAlreadyInProgram ? `${ex.name} already added` : `Add ${ex.name}`
+                        }
                         onClick={() => handleAddExercise(ex)}
                         className={`btn py-1 px-2.5 text-xs rounded-md flex items-center ${
                           isAlreadyInProgram
@@ -501,7 +528,7 @@ function ProgramBuilderPage() {
                             : 'bg-[var(--primary-container)]/10 hover:bg-[var(--primary-container)]/20 text-[var(--primary-container)] border border-[var(--primary-container)]/20'
                         }`}
                       >
-                        <span className="material-symbols-outlined text-sm">
+                        <span aria-hidden="true" className="material-symbols-outlined text-sm">
                           {isAlreadyInProgram ? 'check' : 'add'}
                         </span>
                       </button>
@@ -528,10 +555,14 @@ function ProgramBuilderPage() {
             </div>
 
             <div className="input-group">
-              <label className="label-md text-xs text-[var(--on-surface-variant)]">
+              <label
+                htmlFor="program-progression-plan"
+                className="label-md text-xs text-[var(--on-surface-variant)]"
+              >
                 Progression Plan
               </label>
               <textarea
+                id="program-progression-plan"
                 placeholder="e.g., Add 2.5kg weekly while RPE stays below 8, then deload after week 4."
                 value={progressionPlan}
                 onChange={(e) => setProgressionPlan(e.target.value)}
@@ -541,18 +572,25 @@ function ProgramBuilderPage() {
           </div>
 
           <div className="card space-y-4">
-            <h3 className="headline-md text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <span className="material-symbols-outlined text-[var(--secondary-container)]">
+            <h2 className="headline-md text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="material-symbols-outlined text-[var(--secondary-container)]"
+              >
                 info
               </span>
               Program Details
-            </h3>
+            </h2>
 
             <div className="input-group">
-              <label className="label-md text-xs text-[var(--on-surface-variant)]">
+              <label
+                htmlFor="program-title"
+                className="label-md text-xs text-[var(--on-surface-variant)]"
+              >
                 Program Title
               </label>
               <input
+                id="program-title"
                 type="text"
                 placeholder="e.g., Push Day Hypertrophy"
                 value={title}
@@ -562,8 +600,14 @@ function ProgramBuilderPage() {
             </div>
 
             <div className="input-group">
-              <label className="label-md text-xs text-[var(--on-surface-variant)]">Notes</label>
+              <label
+                htmlFor="program-notes"
+                className="label-md text-xs text-[var(--on-surface-variant)]"
+              >
+                Notes
+              </label>
               <textarea
+                id="program-notes"
                 placeholder="Write overall guidelines or warm-up instructions here..."
                 value={programNotes}
                 onChange={(e) => setProgramNotes(e.target.value)}
@@ -671,24 +715,36 @@ function ProgramBuilderPage() {
                     <div className="flex items-center gap-1">
                       {/* Sort ordering arrows */}
                       <button
+                        type="button"
+                        aria-label={`Move ${ex.name} up`}
                         onClick={() => handleMoveExercise(exIdx, 'up')}
                         disabled={exIdx === 0}
                         className="btn py-1 px-2 text-xs bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-800 dark:text-white disabled:opacity-30 rounded-md"
                       >
-                        <span className="material-symbols-outlined text-sm">arrow_upward</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-sm">
+                          arrow_upward
+                        </span>
                       </button>
                       <button
+                        type="button"
+                        aria-label={`Move ${ex.name} down`}
                         onClick={() => handleMoveExercise(exIdx, 'down')}
                         disabled={exIdx === addedExercises.length - 1}
                         className="btn py-1 px-2 text-xs bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-800 dark:text-white disabled:opacity-30 rounded-md"
                       >
-                        <span className="material-symbols-outlined text-sm">arrow_downward</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-sm">
+                          arrow_downward
+                        </span>
                       </button>
                       <button
+                        type="button"
+                        aria-label={`Remove ${ex.name}`}
                         onClick={() => handleRemoveExercise(exIdx)}
                         className="btn py-1 px-2 text-xs bg-red-950/40 hover:bg-red-950/80 border border-red-900/40 text-red-400 rounded-md ml-2"
                       >
-                        <span className="material-symbols-outlined text-sm">delete</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-sm">
+                          delete
+                        </span>
                       </button>
                     </div>
                   </div>
@@ -827,10 +883,17 @@ function ProgramBuilderPage() {
                             <td className="py-1 text-right pr-2">
                               {ex.sets.length > 1 && (
                                 <button
+                                  type="button"
+                                  aria-label={`Remove set ${set.setNumber} from ${ex.name}`}
                                   onClick={() => handleRemoveSet(exIdx, setIdx)}
                                   className="text-red-400 hover:text-red-500 flex items-center justify-center p-1"
                                 >
-                                  <span className="material-symbols-outlined text-xs">close</span>
+                                  <span
+                                    aria-hidden="true"
+                                    className="material-symbols-outlined text-xs"
+                                  >
+                                    close
+                                  </span>
                                 </button>
                               )}
                             </td>
@@ -843,27 +906,32 @@ function ProgramBuilderPage() {
                   {/* Add set and specific exercise guidelines */}
                   <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mt-4 pt-3 border-t border-slate-200 dark:border-white/5">
                     <button
+                      type="button"
                       onClick={() => handleAddSet(exIdx)}
                       className="btn py-1 px-3 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-900 dark:text-white rounded-md text-xs flex items-center gap-1.5"
                     >
-                      <span className="material-symbols-outlined text-xs">add</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-xs">
+                        add
+                      </span>
                       <span>Add Set</span>
                     </button>
 
                     <div className="w-full md:max-w-xl grid grid-cols-1 md:grid-cols-2 gap-3">
                       <input
                         type="text"
+                        aria-label={`Block name for ${ex.name}`}
                         placeholder="Block name, e.g. Warmup, Superset A"
                         value={ex.blockName}
                         onChange={(e) => handleExerciseBlockChange(exIdx, e.target.value)}
-                        className="bg-transparent text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-white/20 border-b border-slate-200 dark:border-white/5 hover:border-slate-400 dark:hover:border-white/15 focus:border-[var(--secondary-container)] w-full py-1 text-xs outline-none transition-colors"
+                        className="bg-transparent text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-zinc-400 border-b border-slate-200 dark:border-white/10 hover:border-slate-400 dark:hover:border-white/20 focus:border-[var(--secondary-container)] w-full py-1 text-xs transition-colors"
                       />
                       <input
                         type="text"
+                        aria-label={`Coaching notes for ${ex.name}`}
                         placeholder="Exercise notes or coaching cues..."
                         value={ex.notes}
                         onChange={(e) => handleExerciseNotesChange(exIdx, e.target.value)}
-                        className="bg-transparent text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-white/20 border-b border-slate-200 dark:border-white/5 hover:border-slate-400 dark:hover:border-white/15 focus:border-[var(--secondary-container)] w-full py-1 text-xs outline-none transition-colors"
+                        className="bg-transparent text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-zinc-400 border-b border-slate-200 dark:border-white/10 hover:border-slate-400 dark:hover:border-white/20 focus:border-[var(--secondary-container)] w-full py-1 text-xs transition-colors"
                       />
                     </div>
                   </div>
@@ -876,39 +944,61 @@ function ProgramBuilderPage() {
 
       {/* Modal: Custom Exercise Creator */}
       {showCustomModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="card w-full max-w-md space-y-6 relative border border-slate-200 dark:border-white/10 shadow-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="program-custom-exercise-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+        >
+          <div className="card w-full max-w-md space-y-6 relative border border-slate-200 dark:border-white/10 shadow-2xl max-h-[88vh] overflow-y-auto">
             <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/5 pb-3">
-              <h3 className="headline-md text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <span className="material-symbols-outlined text-[var(--primary-container)]">
+              <h2
+                id="program-custom-exercise-title"
+                className="headline-md text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2"
+              >
+                <span
+                  aria-hidden="true"
+                  className="material-symbols-outlined text-[var(--primary-container)]"
+                >
                   {editingCustomExerciseId ? 'edit' : 'add_box'}
                 </span>
                 {editingCustomExerciseId ? 'Edit Custom Exercise' : 'Create Custom Exercise'}
-              </h3>
+              </h2>
               <button
+                type="button"
+                aria-label="Close custom exercise dialog"
                 onClick={() => {
                   setShowCustomModal(false)
                   setEditingCustomExerciseId(null)
                   setCustomModalError('')
                 }}
-                className="text-slate-500 dark:text-[var(--on-surface-variant)] hover:text-slate-900 dark:hover:text-white"
+                className="text-slate-500 dark:text-[var(--on-surface-variant)] hover:text-slate-900 dark:hover:text-white p-1"
               >
-                <span className="material-symbols-outlined">close</span>
+                <span aria-hidden="true" className="material-symbols-outlined">
+                  close
+                </span>
               </button>
             </div>
 
             {customModalError && (
-              <div className="p-3 rounded-md bg-red-950/40 border border-red-900 text-red-300 text-xs">
+              <div
+                role="alert"
+                className="p-3 rounded-md bg-red-950/40 border border-red-900 text-red-300 text-xs"
+              >
                 {customModalError}
               </div>
             )}
 
             <form onSubmit={handleCreateCustomExercise} className="space-y-4">
               <div className="input-group">
-                <label className="label-md text-xs text-[var(--on-surface-variant)]">
+                <label
+                  htmlFor="program-custom-ex-name"
+                  className="label-md text-xs text-[var(--on-surface-variant)]"
+                >
                   Exercise Name
                 </label>
                 <input
+                  id="program-custom-ex-name"
                   type="text"
                   placeholder="e.g., Barbell Zercher Squat"
                   value={customName}
@@ -919,10 +1009,14 @@ function ProgramBuilderPage() {
               </div>
 
               <div className="input-group">
-                <label className="label-md text-xs text-[var(--on-surface-variant)]">
+                <label
+                  htmlFor="program-custom-ex-category"
+                  className="label-md text-xs text-[var(--on-surface-variant)]"
+                >
                   Category
                 </label>
                 <select
+                  id="program-custom-ex-category"
                   value={customCategory}
                   onChange={(e) => setCustomCategory(e.target.value)}
                   className="input-field w-full"
@@ -935,10 +1029,14 @@ function ProgramBuilderPage() {
               </div>
 
               <div className="input-group">
-                <label className="label-md text-xs text-[var(--on-surface-variant)]">
+                <label
+                  htmlFor="program-custom-ex-unit"
+                  className="label-md text-xs text-[var(--on-surface-variant)]"
+                >
                   Default Unit
                 </label>
                 <select
+                  id="program-custom-ex-unit"
                   value={customUnit}
                   onChange={(e) => setCustomUnit(e.target.value)}
                   className="input-field w-full"

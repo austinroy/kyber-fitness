@@ -109,7 +109,10 @@ function NotFoundComponent() {
     <div className="flex flex-col items-center justify-center min-h-[70vh] text-center px-4 max-w-md mx-auto relative">
       <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-[var(--primary-container)]/5 rounded-full filter blur-[80px] pointer-events-none"></div>
 
-      <span className="material-symbols-outlined text-[var(--primary-container)] text-6xl mb-6 animate-bounce">
+      <span
+        aria-hidden="true"
+        className="material-symbols-outlined text-[var(--primary-container)] text-6xl mb-6 animate-bounce"
+      >
         explore_off
       </span>
 
@@ -124,7 +127,9 @@ function NotFoundComponent() {
         to="/"
         className="btn btn-primary text-xs px-5 py-2.5 flex items-center justify-center gap-2"
       >
-        <span className="material-symbols-outlined text-sm">home</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-sm">
+          home
+        </span>
         <span>Back to Home</span>
       </Link>
     </div>
@@ -302,6 +307,14 @@ function AppLayout() {
   useEffect(() => {
     if (mobileNavOpen) {
       document.body.style.overflow = 'hidden'
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') setMobileNavOpen(false)
+      }
+      window.addEventListener('keydown', handleKeyDown)
+      return () => {
+        document.body.style.overflow = ''
+        window.removeEventListener('keydown', handleKeyDown)
+      }
     } else {
       document.body.style.overflow = ''
     }
@@ -313,6 +326,10 @@ function AppLayout() {
 
   return (
     <div className="app-layout">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+
       {/* Sidebar - Visible only when signed in AND user preferred classic sidebar layout */}
       <SignedIn>
         {navLayout === 'sidebar' && (
@@ -325,11 +342,16 @@ function AppLayout() {
                 aria-expanded={mobileNavOpen}
                 onClick={() => setMobileNavOpen(true)}
               >
-                <span className="material-symbols-outlined">menu</span>
+                <span aria-hidden="true" className="material-symbols-outlined">
+                  menu
+                </span>
               </button>
 
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[var(--primary-container)] text-2xl">
+                <span
+                  aria-hidden="true"
+                  className="material-symbols-outlined text-[var(--primary-container)] text-2xl"
+                >
                   bolt
                 </span>
                 <span className="headline-md text-lg font-extrabold tracking-tight m-0 text-[var(--on-surface)]">
@@ -343,17 +365,26 @@ function AppLayout() {
             <div
               className={`mobile-nav-backdrop ${mobileNavOpen ? 'open' : ''}`}
               onClick={() => setMobileNavOpen(false)}
+              aria-hidden="true"
             />
 
-            <aside className={`mobile-nav-drawer ${mobileNavOpen ? 'open' : ''}`}>
+            <aside
+              aria-label="Mobile Sidebar Navigation"
+              aria-hidden={!mobileNavOpen}
+              inert={!mobileNavOpen}
+              className={`mobile-nav-drawer ${mobileNavOpen ? 'open' : ''}`}
+            >
               <div className="sidebar-header">
-                <span className="material-symbols-outlined text-[var(--primary-container)] text-3xl">
+                <span
+                  aria-hidden="true"
+                  className="material-symbols-outlined text-[var(--primary-container)] text-3xl"
+                >
                   bolt
                 </span>
                 <div>
-                  <h1 className="headline-md font-extrabold tracking-tight m-0 text-[var(--on-surface)] leading-none">
+                  <span className="headline-md block font-extrabold tracking-tight m-0 text-[var(--on-surface)] leading-none">
                     KYBER
-                  </h1>
+                  </span>
                   <p className="label-md text-[var(--on-surface-variant)] text-[10px] m-0 tracking-wider">
                     FITNESS & COACHING
                   </p>
@@ -364,11 +395,13 @@ function AppLayout() {
                   aria-label="Close navigation menu"
                   onClick={() => setMobileNavOpen(false)}
                 >
-                  <span className="material-symbols-outlined">close</span>
+                  <span aria-hidden="true" className="material-symbols-outlined">
+                    close
+                  </span>
                 </button>
               </div>
 
-              <nav className="sidebar-nav mobile-drawer-nav">
+              <nav aria-label="Mobile sidebar links" className="sidebar-nav mobile-drawer-nav">
                 <NavLinks
                   dbUser={dbUser}
                   receivedNotifications={receivedNotifications}
@@ -380,22 +413,25 @@ function AppLayout() {
               <SidebarFooter dbUser={dbUser} />
             </aside>
 
-            <aside className="sidebar">
+            <aside aria-label="Desktop Sidebar" className="sidebar">
               <div className="sidebar-header">
-                <span className="material-symbols-outlined text-[var(--primary-container)] text-3xl">
+                <span
+                  aria-hidden="true"
+                  className="material-symbols-outlined text-[var(--primary-container)] text-3xl"
+                >
                   bolt
                 </span>
                 <div>
-                  <h1 className="headline-md font-extrabold tracking-tight m-0 text-[var(--on-surface)] leading-none">
+                  <span className="headline-md block font-extrabold tracking-tight m-0 text-[var(--on-surface)] leading-none">
                     KYBER
-                  </h1>
+                  </span>
                   <p className="label-md text-[var(--on-surface-variant)] text-[10px] m-0 tracking-wider">
                     FITNESS & COACHING
                   </p>
                 </div>
               </div>
 
-              <nav className="sidebar-nav">
+              <nav aria-label="Primary sidebar navigation" className="sidebar-nav">
                 <NavLinks
                   dbUser={dbUser}
                   receivedNotifications={receivedNotifications}
@@ -410,9 +446,9 @@ function AppLayout() {
         )}
       </SignedIn>
 
-      {/* Main Panel Content */}
-      <main className="main-content flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-8 min-w-0">
-        {/* Render top navigation header when in floating or full-bleed layout */}
+      {/* Main Column */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Render top navigation header outside <main> when in floating or full-bleed layout */}
         {(navLayout !== 'sidebar' || !isSignedIn) && (
           <Header
             dbUser={dbUser}
@@ -421,8 +457,16 @@ function AppLayout() {
           />
         )}
 
-        <Outlet />
-      </main>
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className={`main-content flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-8 min-w-0 outline-none ${
+            navLayout !== 'sidebar' || !isSignedIn ? '!pt-2 sm:!pt-4' : ''
+          }`}
+        >
+          <Outlet />
+        </main>
+      </div>
 
       {/* Persistent Mobile Bottom Navigation Dock for signed-in athletes & coaches */}
       <SignedIn>
@@ -451,7 +495,9 @@ function NavLinks({
         activeProps={{ className: 'active' }}
         onClick={onNavigate}
       >
-        <span className="material-symbols-outlined">dashboard</span>
+        <span aria-hidden="true" className="material-symbols-outlined">
+          dashboard
+        </span>
         <span>Dashboard</span>
       </Link>
       <Link
@@ -460,7 +506,9 @@ function NavLinks({
         activeProps={{ className: 'active' }}
         onClick={onNavigate}
       >
-        <span className="material-symbols-outlined">fitness_center</span>
+        <span aria-hidden="true" className="material-symbols-outlined">
+          fitness_center
+        </span>
         <span>Workouts</span>
       </Link>
       <Link
@@ -469,7 +517,9 @@ function NavLinks({
         activeProps={{ className: 'active' }}
         onClick={onNavigate}
       >
-        <span className="material-symbols-outlined">monitoring</span>
+        <span aria-hidden="true" className="material-symbols-outlined">
+          monitoring
+        </span>
         <span>Health Metrics</span>
       </Link>
 
@@ -481,7 +531,9 @@ function NavLinks({
             activeProps={{ className: 'active' }}
             onClick={onNavigate}
           >
-            <span className="material-symbols-outlined">groups</span>
+            <span aria-hidden="true" className="material-symbols-outlined">
+              groups
+            </span>
             <span>My Clients</span>
           </Link>
           <Link
@@ -490,7 +542,9 @@ function NavLinks({
             activeProps={{ className: 'active' }}
             onClick={onNavigate}
           >
-            <span className="material-symbols-outlined">edit_note</span>
+            <span aria-hidden="true" className="material-symbols-outlined">
+              edit_note
+            </span>
             <span>Program Builder</span>
           </Link>
         </>
@@ -503,7 +557,9 @@ function NavLinks({
           activeProps={{ className: 'active' }}
           onClick={onNavigate}
         >
-          <span className="material-symbols-outlined">badge</span>
+          <span aria-hidden="true" className="material-symbols-outlined">
+            badge
+          </span>
           <span>My Trainers</span>
         </Link>
       )}
@@ -515,10 +571,12 @@ function NavLinks({
           activeProps={{ className: 'active' }}
           onClick={onNavigate}
         >
-          <span className="material-symbols-outlined">notifications</span>
+          <span aria-hidden="true" className="material-symbols-outlined">
+            notifications
+          </span>
           <span>Notifications</span>
           {receivedNotifications > 0 && (
-            <span className="ml-auto rounded-full bg-[var(--secondary-container)] px-2 py-0.5 text-[10px] font-black text-black">
+            <span className="ml-auto rounded-full bg-[var(--secondary-container)] px-2 py-0.5 text-[10px] font-black text-white dark:text-black">
               {receivedNotifications}
             </span>
           )}
@@ -532,7 +590,9 @@ function NavLinks({
           activeProps={{ className: 'active' }}
           onClick={onNavigate}
         >
-          <span className="material-symbols-outlined">settings</span>
+          <span aria-hidden="true" className="material-symbols-outlined">
+            settings
+          </span>
           <span>Settings</span>
         </Link>
       )}
@@ -544,7 +604,9 @@ function NavLinks({
           activeProps={{ className: 'active' }}
           onClick={onNavigate}
         >
-          <span className="material-symbols-outlined">assignment_ind</span>
+          <span aria-hidden="true" className="material-symbols-outlined">
+            assignment_ind
+          </span>
           <span>Setup Profile</span>
         </Link>
       )}

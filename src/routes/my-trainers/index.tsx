@@ -95,8 +95,15 @@ function MyTrainersPage() {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center min-h-[50vh]">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary-container)]"></div>
+      <div
+        role="status"
+        aria-live="polite"
+        className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center min-h-[50vh]"
+      >
+        <div
+          aria-hidden="true"
+          className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary-container)]"
+        ></div>
         <p className="body-md text-[var(--on-surface-variant)] mt-4">Loading trainers...</p>
       </div>
     )
@@ -120,13 +127,20 @@ function MyTrainersPage() {
       </div>
 
       {successMsg && (
-        <div className="p-4 rounded-md bg-green-950/40 border border-green-900 text-green-300 text-xs font-semibold">
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-4 rounded-md bg-green-950/40 border border-green-900 text-green-300 text-xs font-semibold"
+        >
           {successMsg}
         </div>
       )}
 
       {errorMsg && (
-        <div className="p-4 rounded-md bg-red-950/40 border border-red-900 text-red-300 text-xs font-semibold">
+        <div
+          role="alert"
+          className="p-4 rounded-md bg-red-950/40 border border-red-900 text-red-300 text-xs font-semibold"
+        >
           {errorMsg}
         </div>
       )}
@@ -135,7 +149,10 @@ function MyTrainersPage() {
       {pendingInvitations.length > 0 && (
         <div className="space-y-4">
           <h2 className="headline-md text-lg font-black text-[var(--primary-container)] flex items-center gap-2">
-            <span className="material-symbols-outlined animate-pulse text-[var(--primary-container)]">
+            <span
+              aria-hidden="true"
+              className="material-symbols-outlined animate-pulse text-[var(--primary-container)]"
+            >
               notifications_active
             </span>
             Pending Invites ({pendingInvitations.length})
@@ -162,6 +179,7 @@ function MyTrainersPage() {
                   {/* Action buttons */}
                   <div className="flex items-center gap-2.5">
                     <button
+                      type="button"
                       onClick={() => handleInvitationResponse(inv.id, false)}
                       disabled={actingId !== null}
                       className="btn btn-secondary py-1.5 px-4 text-xs font-bold"
@@ -169,6 +187,7 @@ function MyTrainersPage() {
                       Decline
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleInvitationResponse(inv.id, true)}
                       disabled={actingId !== null}
                       className="btn btn-primary py-1.5 px-4 text-xs font-bold"
@@ -219,7 +238,10 @@ function MyTrainersPage() {
       {/* Active Authorized Trainers Section */}
       <div className="space-y-4">
         <h2 className="headline-md text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-          <span className="material-symbols-outlined text-[var(--secondary-container)]">
+          <span
+            aria-hidden="true"
+            className="material-symbols-outlined text-[var(--secondary-container)]"
+          >
             verified_user
           </span>
           Your Trainers ({activeTrainers.length})
@@ -227,13 +249,16 @@ function MyTrainersPage() {
 
         {activeTrainers.length === 0 ? (
           <div className="card text-center py-16 border-dashed space-y-4">
-            <span className="material-symbols-outlined text-slate-300 dark:text-white/10 text-5xl">
+            <span
+              aria-hidden="true"
+              className="material-symbols-outlined text-slate-300 dark:text-white/10 text-5xl"
+            >
               sports
             </span>
             <div>
-              <h4 className="headline-md font-bold text-slate-500 dark:text-white/50 text-sm">
+              <h3 className="headline-md font-bold text-slate-600 dark:text-white/70 text-sm">
                 You haven't connected with a trainer yet
-              </h4>
+              </h3>
               <p className="body-md text-[var(--on-surface-variant)] text-xs mt-1.5 max-w-md mx-auto leading-relaxed">
                 Work with a trainer to get custom workout plans, log sessions together, and track
                 your progress. Give your trainer this email address so they can invite you:

@@ -121,9 +121,7 @@ function LogWorkoutPage() {
                 .then((details: WorkoutSessionRecord) => {
                   setTitle(details.title)
                   setSessionDate(details.sessionDate)
-                  setDurationMinutes(
-                    details.durationMinutes ? String(details.durationMinutes) : '',
-                  )
+                  setDurationMinutes(details.durationMinutes ? String(details.durationMinutes) : '')
                   setLocation(details.location || '')
                   setSessionNotes(details.notes || '')
 
@@ -388,9 +386,7 @@ function LogWorkoutPage() {
       }
     } catch (err: unknown) {
       console.error(err)
-      setCustomModalError(
-        err instanceof Error ? err.message : 'Failed to save custom exercise.',
-      )
+      setCustomModalError(err instanceof Error ? err.message : 'Failed to save custom exercise.')
     } finally {
       setCustomSaving(false)
     }
@@ -468,10 +464,30 @@ function LogWorkoutPage() {
     }
   }
 
+  useEffect(() => {
+    if (!showCustomModal) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowCustomModal(false)
+        setEditingCustomExerciseId(null)
+        setCustomModalError('')
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [showCustomModal])
+
   if (loading || assignmentLoading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center min-h-[50vh]">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary-container)]"></div>
+      <div
+        role="status"
+        aria-live="polite"
+        className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center min-h-[50vh]"
+      >
+        <div
+          aria-hidden="true"
+          className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary-container)]"
+        ></div>
         <p className="body-md text-[var(--on-surface-variant)] mt-4">
           {assignmentLoading ? 'Loading assigned workout...' : 'Loading workout editor...'}
         </p>
@@ -497,6 +513,7 @@ function LogWorkoutPage() {
         </div>
         <div className="flex gap-3">
           <button
+            type="button"
             onClick={() =>
               editSessionId
                 ? navigate({ to: '/workouts/$sessionId', params: { sessionId: editSessionId } })
@@ -507,6 +524,7 @@ function LogWorkoutPage() {
             Cancel
           </button>
           <button
+            type="button"
             onClick={handleSave}
             disabled={saving}
             className={`btn btn-primary text-xs py-2 px-4 ${saving ? 'btn-disabled' : ''}`}
@@ -518,7 +536,10 @@ function LogWorkoutPage() {
 
       {coachName && programTitle && (
         <div className="card border border-[var(--secondary-container)] bg-[rgba(0,238,252,0.02)] p-4 rounded-md flex items-center gap-3 animate-pulse">
-          <span className="material-symbols-outlined text-[var(--secondary-container)]">
+          <span
+            aria-hidden="true"
+            className="material-symbols-outlined text-[var(--secondary-container)]"
+          >
             sports
           </span>
           <div>
@@ -535,7 +556,10 @@ function LogWorkoutPage() {
       )}
 
       {error && (
-        <div className="p-4 rounded-md bg-red-950/40 border border-red-900 text-red-300 body-md">
+        <div
+          role="alert"
+          className="p-4 rounded-md bg-red-950/40 border border-red-900 text-red-300 body-md"
+        >
           {error}
         </div>
       )}
@@ -547,15 +571,24 @@ function LogWorkoutPage() {
           {/* Trainer Client Selection */}
           {role === 'trainer' && (
             <div className="card space-y-4">
-              <h3 className="headline-md text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <span className="material-symbols-outlined text-[var(--secondary-container)]">
+              <h2 className="headline-md text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="material-symbols-outlined text-[var(--secondary-container)]"
+                >
                   assignment_ind
                 </span>
                 Client
-              </h3>
+              </h2>
               <div className="input-group">
-                <label className="label-md text-xs text-[var(--on-surface-variant)]">Log for</label>
+                <label
+                  htmlFor="workout-client-select"
+                  className="label-md text-xs text-[var(--on-surface-variant)]"
+                >
+                  Log for
+                </label>
                 <select
+                  id="workout-client-select"
                   value={selectedClientId}
                   onChange={(e) => setSelectedClientId(e.target.value)}
                   className="input-field w-full"
@@ -573,18 +606,25 @@ function LogWorkoutPage() {
 
           {/* Session details */}
           <div className="card space-y-4">
-            <h3 className="headline-md text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <span className="material-symbols-outlined text-[var(--primary-container)]">
+            <h2 className="headline-md text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="material-symbols-outlined text-[var(--primary-container)]"
+              >
                 tune
               </span>
               Workout Details
-            </h3>
+            </h2>
 
             <div className="input-group">
-              <label className="label-md text-xs text-[var(--on-surface-variant)]">
+              <label
+                htmlFor="workout-title"
+                className="label-md text-xs text-[var(--on-surface-variant)]"
+              >
                 Workout Title
               </label>
               <input
+                id="workout-title"
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -594,15 +634,24 @@ function LogWorkoutPage() {
             </div>
 
             <div className="input-group">
-              <label className="label-md text-xs text-[var(--on-surface-variant)]">Date</label>
-              <DatePicker value={sessionDate} onChange={setSessionDate} />
+              <label
+                htmlFor="workout-date"
+                className="label-md text-xs text-[var(--on-surface-variant)]"
+              >
+                Date
+              </label>
+              <DatePicker id="workout-date" value={sessionDate} onChange={setSessionDate} />
             </div>
 
             <div className="input-group">
-              <label className="label-md text-xs text-[var(--on-surface-variant)]">
+              <label
+                htmlFor="workout-duration"
+                className="label-md text-xs text-[var(--on-surface-variant)]"
+              >
                 Duration (min)
               </label>
               <input
+                id="workout-duration"
                 type="number"
                 value={durationMinutes}
                 onChange={(e) => setDurationMinutes(e.target.value)}
@@ -612,8 +661,14 @@ function LogWorkoutPage() {
             </div>
 
             <div className="input-group">
-              <label className="label-md text-xs text-[var(--on-surface-variant)]">Location</label>
+              <label
+                htmlFor="workout-location"
+                className="label-md text-xs text-[var(--on-surface-variant)]"
+              >
+                Location
+              </label>
               <input
+                id="workout-location"
                 type="text"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
@@ -623,8 +678,14 @@ function LogWorkoutPage() {
             </div>
 
             <div className="input-group">
-              <label className="label-md text-xs text-[var(--on-surface-variant)]">Notes</label>
+              <label
+                htmlFor="workout-notes"
+                className="label-md text-xs text-[var(--on-surface-variant)]"
+              >
+                Notes
+              </label>
               <textarea
+                id="workout-notes"
                 value={sessionNotes}
                 onChange={(e) => setSessionNotes(e.target.value)}
                 className="input-field min-h-[60px]"
@@ -636,12 +697,15 @@ function LogWorkoutPage() {
           {/* Exercise Search & Quick Create */}
           <div className="card space-y-4">
             <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/5 pb-2">
-              <h3 className="headline-md text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <span className="material-symbols-outlined text-[var(--primary-container)]">
+              <h2 className="headline-md text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="material-symbols-outlined text-[var(--primary-container)]"
+                >
                   search
                 </span>
                 Add Exercise
-              </h3>
+              </h2>
               <button
                 type="button"
                 onClick={handleOpenCreateCustomModal}
@@ -653,6 +717,7 @@ function LogWorkoutPage() {
 
             <input
               type="text"
+              aria-label="Search exercises"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search exercises..."
@@ -673,14 +738,20 @@ function LogWorkoutPage() {
                   return (
                     <div
                       key={ex.id}
-                      onClick={() => !isAlreadyInSession && handleAddExercise(ex)}
                       className={`w-full flex justify-between items-center gap-2 p-2.5 rounded-md text-left border transition-all text-xs ${
                         isAlreadyInSession
-                          ? 'border-lime-600/30 dark:border-[#D4FF00]/30 bg-lime-500/5 dark:bg-[#D4FF00]/5 text-slate-500 dark:text-white/50 cursor-default'
-                          : 'border-slate-200 dark:border-white/5 hover:bg-slate-100 dark:hover:bg-white/[0.04] text-slate-900 dark:text-white cursor-pointer'
+                          ? 'border-lime-600/30 dark:border-[#D4FF00]/30 bg-lime-500/5 dark:bg-[#D4FF00]/5 text-slate-500 dark:text-white/50'
+                          : 'border-slate-200 dark:border-white/5 hover:bg-slate-100 dark:hover:bg-white/[0.04] text-slate-900 dark:text-white'
                       }`}
                     >
-                      <div className="min-w-0 flex-1">
+                      <button
+                        type="button"
+                        disabled={isAlreadyInSession}
+                        onClick={() => handleAddExercise(ex)}
+                        className={`min-w-0 flex-1 text-left bg-transparent border-0 p-0 ${
+                          isAlreadyInSession ? 'cursor-default' : 'cursor-pointer'
+                        }`}
+                      >
                         <div className="font-semibold truncate flex items-center gap-1.5">
                           <span className="truncate">{ex.name}</span>
                           {isAlreadyInSession && (
@@ -689,7 +760,7 @@ function LogWorkoutPage() {
                             </span>
                           )}
                         </div>
-                      </div>
+                      </button>
                       <div className="flex items-center gap-1 shrink-0">
                         <span className="chip py-0 px-2 text-[8px]">{ex.category}</span>
                         {isCustom && (
@@ -701,7 +772,12 @@ function LogWorkoutPage() {
                               title="Edit custom exercise"
                               aria-label={`Edit ${ex.name}`}
                             >
-                              <span className="material-symbols-outlined text-sm">edit</span>
+                              <span
+                                aria-hidden="true"
+                                className="material-symbols-outlined text-sm"
+                              >
+                                edit
+                              </span>
                             </button>
                             <button
                               type="button"
@@ -710,7 +786,12 @@ function LogWorkoutPage() {
                               title="Delete custom exercise"
                               aria-label={`Delete ${ex.name}`}
                             >
-                              <span className="material-symbols-outlined text-sm">delete</span>
+                              <span
+                                aria-hidden="true"
+                                className="material-symbols-outlined text-sm"
+                              >
+                                delete
+                              </span>
                             </button>
                           </>
                         )}
@@ -725,12 +806,15 @@ function LogWorkoutPage() {
 
         {/* Right Panel: Exercises Added Editor */}
         <div className="lg:col-span-2 space-y-6">
-          <h3 className="headline-md text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <span className="material-symbols-outlined text-[var(--primary-container)]">
+          <h2 className="headline-md text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="material-symbols-outlined text-[var(--primary-container)]"
+            >
               fitness_center
             </span>
             Exercises & Sets
-          </h3>
+          </h2>
 
           {addedExercises.length === 0 ? (
             <div className="card text-center py-20 border-dashed">
@@ -749,10 +833,13 @@ function LogWorkoutPage() {
                   {/* Remove Exercise Button */}
                   <button
                     type="button"
+                    aria-label={`Remove ${ex.name}`}
                     onClick={() => handleRemoveExercise(exIdx)}
-                    className="absolute top-4 right-4 text-slate-400 dark:text-white/40 hover:text-red-500 cursor-pointer"
+                    className="absolute top-4 right-4 text-slate-500 dark:text-zinc-400 hover:text-red-500 cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-xl">delete</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-xl">
+                      delete
+                    </span>
                   </button>
 
                   {/* Header */}
@@ -812,6 +899,7 @@ function LogWorkoutPage() {
                   <div className="input-group">
                     <input
                       type="text"
+                      aria-label={`Notes for ${ex.name}`}
                       value={ex.notes}
                       onChange={(e) => {
                         const updated = [...addedExercises]
@@ -861,6 +949,7 @@ function LogWorkoutPage() {
                                 <td className="py-1">
                                   <input
                                     type="number"
+                                    aria-label={`${ex.name} set ${set.setNumber} duration in seconds`}
                                     value={set.durationSeconds}
                                     onChange={(e) =>
                                       handleSetChange(
@@ -878,6 +967,7 @@ function LogWorkoutPage() {
                                   <input
                                     type="number"
                                     step="0.01"
+                                    aria-label={`${ex.name} set ${set.setNumber} distance in ${ex.defaultUnit}`}
                                     value={set.distance}
                                     onChange={(e) =>
                                       handleSetChange(exIdx, setIdx, 'distance', e.target.value)
@@ -892,6 +982,7 @@ function LogWorkoutPage() {
                                 <td className="py-1">
                                   <input
                                     type="number"
+                                    aria-label={`${ex.name} set ${set.setNumber} reps`}
                                     value={set.reps}
                                     onChange={(e) =>
                                       handleSetChange(exIdx, setIdx, 'reps', e.target.value)
@@ -904,6 +995,7 @@ function LogWorkoutPage() {
                                   <input
                                     type="number"
                                     step="0.1"
+                                    aria-label={`${ex.name} set ${set.setNumber} weight in ${ex.defaultUnit}`}
                                     value={set.weight}
                                     onChange={(e) =>
                                       handleSetChange(exIdx, setIdx, 'weight', e.target.value)
@@ -918,6 +1010,7 @@ function LogWorkoutPage() {
                             <td className="py-1">
                               <input
                                 type="number"
+                                aria-label={`${ex.name} set ${set.setNumber} rest in seconds`}
                                 value={set.restSeconds}
                                 onChange={(e) =>
                                   handleSetChange(exIdx, setIdx, 'restSeconds', e.target.value)
@@ -929,6 +1022,7 @@ function LogWorkoutPage() {
                             <td className="py-1">
                               <input
                                 type="text"
+                                aria-label={`${ex.name} set ${set.setNumber} intensity`}
                                 value={set.intensity}
                                 onChange={(e) =>
                                   handleSetChange(exIdx, setIdx, 'intensity', e.target.value)
@@ -940,6 +1034,7 @@ function LogWorkoutPage() {
                             <td className="py-1">
                               <input
                                 type="text"
+                                aria-label={`${ex.name} set ${set.setNumber} notes`}
                                 value={set.notes}
                                 onChange={(e) =>
                                   handleSetChange(exIdx, setIdx, 'notes', e.target.value)
@@ -952,10 +1047,16 @@ function LogWorkoutPage() {
                               {ex.sets.length > 1 && (
                                 <button
                                   type="button"
+                                  aria-label={`Remove set ${set.setNumber} from ${ex.name}`}
                                   onClick={() => handleRemoveSet(exIdx, setIdx)}
-                                  className="text-slate-400 dark:text-white/20 hover:text-red-500 cursor-pointer"
+                                  className="text-slate-500 dark:text-zinc-400 hover:text-red-500 cursor-pointer p-1"
                                 >
-                                  <span className="material-symbols-outlined text-sm">close</span>
+                                  <span
+                                    aria-hidden="true"
+                                    className="material-symbols-outlined text-sm"
+                                  >
+                                    close
+                                  </span>
                                 </button>
                               )}
                             </td>
@@ -982,36 +1083,55 @@ function LogWorkoutPage() {
 
       {/* Custom Exercise Modal */}
       {showCustomModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="workout-custom-exercise-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+        >
           <div className="card max-w-md w-full p-6 border-slate-200 dark:border-white/10 space-y-4 max-h-[88vh] overflow-y-auto">
             <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/5 pb-2">
-              <h3 className="headline-md text-lg font-bold text-slate-900 dark:text-white">
+              <h3
+                id="workout-custom-exercise-title"
+                className="headline-md text-lg font-bold text-slate-900 dark:text-white"
+              >
                 {editingCustomExerciseId ? 'Edit Custom Exercise' : 'Create Custom Exercise'}
               </h3>
               <button
+                type="button"
+                aria-label="Close custom exercise dialog"
                 onClick={() => {
                   setShowCustomModal(false)
                   setEditingCustomExerciseId(null)
                   setCustomModalError('')
                 }}
-                className="text-slate-500 dark:text-white/40 hover:text-slate-900 dark:hover:text-white"
+                className="text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white p-1"
               >
-                <span className="material-symbols-outlined">close</span>
+                <span aria-hidden="true" className="material-symbols-outlined">
+                  close
+                </span>
               </button>
             </div>
 
             {customModalError && (
-              <div className="p-3 rounded-md bg-red-950/40 border border-red-900 text-red-300 text-xs">
+              <div
+                role="alert"
+                className="p-3 rounded-md bg-red-950/40 border border-red-900 text-red-300 text-xs"
+              >
                 {customModalError}
               </div>
             )}
 
             <form onSubmit={handleCreateCustomExercise} className="space-y-4">
               <div className="input-group">
-                <label className="label-md text-xs text-[var(--on-surface-variant)]">
+                <label
+                  htmlFor="workout-custom-ex-name"
+                  className="label-md text-xs text-[var(--on-surface-variant)]"
+                >
                   Exercise Name
                 </label>
                 <input
+                  id="workout-custom-ex-name"
                   type="text"
                   required
                   value={customName}
@@ -1023,10 +1143,14 @@ function LogWorkoutPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="input-group">
-                  <label className="label-md text-xs text-[var(--on-surface-variant)]">
+                  <label
+                    htmlFor="workout-custom-ex-category"
+                    className="label-md text-xs text-[var(--on-surface-variant)]"
+                  >
                     Category
                   </label>
                   <select
+                    id="workout-custom-ex-category"
                     value={customCategory}
                     onChange={(e) => setCustomCategory(e.target.value)}
                     className="input-field text-xs"
@@ -1038,10 +1162,14 @@ function LogWorkoutPage() {
                   </select>
                 </div>
                 <div className="input-group">
-                  <label className="label-md text-xs text-[var(--on-surface-variant)]">
+                  <label
+                    htmlFor="workout-custom-ex-unit"
+                    className="label-md text-xs text-[var(--on-surface-variant)]"
+                  >
                     Default Unit
                   </label>
                   <select
+                    id="workout-custom-ex-unit"
                     value={customUnit}
                     onChange={(e) => setCustomUnit(e.target.value)}
                     className="input-field text-xs"

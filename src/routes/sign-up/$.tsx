@@ -16,8 +16,15 @@ function SignUpPage() {
 
   if (isLoaded && isSignedIn) {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center">
-        <div className="mb-6 h-12 w-12 animate-spin rounded-full border-2 border-[var(--line)] border-t-[var(--secondary-container)]" />
+      <div
+        role="status"
+        aria-live="polite"
+        className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center"
+      >
+        <div
+          aria-hidden="true"
+          className="mb-6 h-12 w-12 animate-spin rounded-full border-2 border-[var(--line)] border-t-[var(--secondary-container)]"
+        />
         <p className="body-md text-[var(--on-surface-variant)]">Redirecting to onboarding...</p>
       </div>
     )
@@ -30,12 +37,15 @@ function SignUpPage() {
 
       <div className="w-full max-w-md flex flex-col items-center gap-6 z-10">
         <div className="flex items-center gap-2 mb-2">
-          <span className="material-symbols-outlined text-[var(--secondary-container)] text-3xl">
+          <span
+            aria-hidden="true"
+            className="material-symbols-outlined text-[var(--secondary-container)] text-3xl"
+          >
             bolt
           </span>
-          <span className="headline-lg font-black tracking-tight text-slate-900 dark:text-white m-0">
+          <h1 className="headline-lg font-black tracking-tight text-slate-900 dark:text-white m-0">
             JOIN KYBER FITNESS
-          </span>
+          </h1>
         </div>
 
         {/* Custom styling container for Clerk */}

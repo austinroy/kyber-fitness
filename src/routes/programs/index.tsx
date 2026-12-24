@@ -154,10 +154,28 @@ function ProgramsDashboardPage() {
     }
   }
 
+  useEffect(() => {
+    if (!showAssignModal) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowAssignModal(false)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [showAssignModal])
+
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center min-h-[50vh]">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary-container)]"></div>
+      <div
+        role="status"
+        aria-live="polite"
+        className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center min-h-[50vh]"
+      >
+        <div
+          aria-hidden="true"
+          className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary-container)]"
+        ></div>
         <p className="body-md text-[var(--on-surface-variant)] mt-4">Loading programs...</p>
       </div>
     )
@@ -185,7 +203,10 @@ function ProgramsDashboardPage() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-md bg-red-950/40 border border-red-900 text-red-300 body-md">
+        <div
+          role="alert"
+          className="p-4 rounded-md bg-red-950/40 border border-red-900 text-red-300 body-md"
+        >
           {error}
         </div>
       )}
@@ -233,15 +254,22 @@ function ProgramsDashboardPage() {
                       search={{ programId: prog.id }}
                       className="btn p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200 dark:border-white/5 rounded text-slate-700 dark:text-white flex items-center justify-center"
                       title="Edit Program"
+                      aria-label={`Edit ${prog.title}`}
                     >
-                      <span className="material-symbols-outlined text-sm">edit</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-sm">
+                        edit
+                      </span>
                     </Link>
                     <button
+                      type="button"
                       onClick={() => handleDelete(prog.id)}
                       className="btn p-1.5 bg-red-950/20 hover:bg-red-950/60 border border-red-900/30 rounded text-red-400 flex items-center justify-center"
                       title="Delete Program"
+                      aria-label={`Delete ${prog.title}`}
                     >
-                      <span className="material-symbols-outlined text-sm">delete</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-sm">
+                        delete
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -292,31 +320,50 @@ function ProgramsDashboardPage() {
 
       {/* Modal Dialog: Assign Program to Client */}
       {showAssignModal && selectedProgram && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="assign-program-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+        >
           <div className="card w-full max-w-md space-y-6 relative border border-[var(--secondary-container)] bg-white dark:bg-[#121212] shadow-2xl max-h-[88vh] overflow-y-auto">
             <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/5 pb-3">
               <div>
                 <span className="chip chip-cyan mb-1 text-[9px]">ASSIGN PROGRAM</span>
-                <h3 className="headline-md text-lg font-black text-slate-900 dark:text-white uppercase tracking-tight">
+                <h2
+                  id="assign-program-modal-title"
+                  className="headline-md text-lg font-black text-slate-900 dark:text-white uppercase tracking-tight"
+                >
                   Assign to Client
-                </h3>
+                </h2>
               </div>
               <button
+                type="button"
+                aria-label="Close assign program dialog"
                 onClick={() => setShowAssignModal(false)}
-                className="text-[var(--on-surface-variant)] hover:text-slate-900 dark:hover:text-white"
+                className="text-[var(--on-surface-variant)] hover:text-slate-900 dark:hover:text-white p-1"
               >
-                <span className="material-symbols-outlined">close</span>
+                <span aria-hidden="true" className="material-symbols-outlined">
+                  close
+                </span>
               </button>
             </div>
 
             {assignSuccess && (
-              <div className="p-4 rounded-md bg-emerald-950/40 border border-emerald-900 text-emerald-300 body-md">
+              <div
+                role="status"
+                aria-live="polite"
+                className="p-4 rounded-md bg-emerald-950/40 border border-emerald-900 text-emerald-300 body-md"
+              >
                 {assignSuccess}
               </div>
             )}
 
             {assignError && (
-              <div className="p-4 rounded-md bg-red-950/40 border border-red-900 text-red-300 body-md">
+              <div
+                role="alert"
+                className="p-4 rounded-md bg-red-950/40 border border-red-900 text-red-300 body-md"
+              >
                 {assignError}
               </div>
             )}
@@ -336,7 +383,10 @@ function ProgramsDashboardPage() {
                 </div>
 
                 <div className="input-group">
-                  <label className="label-md text-xs text-[var(--on-surface-variant)]">
+                  <label
+                    htmlFor="assign-program-client"
+                    className="label-md text-xs text-[var(--on-surface-variant)]"
+                  >
                     Select Client
                   </label>
                   {clients.length === 0 ? (
@@ -345,6 +395,7 @@ function ProgramsDashboardPage() {
                     </div>
                   ) : (
                     <select
+                      id="assign-program-client"
                       value={selectedClientId}
                       onChange={(e) => setSelectedClientId(e.target.value)}
                       className="input-field bg-[var(--surface-container-lowest)] text-slate-900 dark:text-white w-full"
@@ -360,10 +411,14 @@ function ProgramsDashboardPage() {
                 </div>
 
                 <div className="input-group">
-                  <label className="label-md text-xs text-[var(--on-surface-variant)]">
+                  <label
+                    htmlFor="assign-program-notes"
+                    className="label-md text-xs text-[var(--on-surface-variant)]"
+                  >
                     Notes for Client (Optional)
                   </label>
                   <textarea
+                    id="assign-program-notes"
                     placeholder="Add notes or instructions (e.g. Focus on tempo on the eccentric phase)"
                     value={coachNotes}
                     onChange={(e) => setCoachNotes(e.target.value)}
@@ -373,10 +428,14 @@ function ProgramsDashboardPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div className="input-group">
-                    <label className="label-md text-xs text-[var(--on-surface-variant)]">
+                    <label
+                      htmlFor="assign-program-scheduled"
+                      className="label-md text-xs text-[var(--on-surface-variant)]"
+                    >
                       Scheduled For
                     </label>
                     <input
+                      id="assign-program-scheduled"
                       type="date"
                       value={scheduledFor}
                       onChange={(e) => setScheduledFor(e.target.value)}
@@ -384,10 +443,14 @@ function ProgramsDashboardPage() {
                     />
                   </div>
                   <div className="input-group">
-                    <label className="label-md text-xs text-[var(--on-surface-variant)]">
+                    <label
+                      htmlFor="assign-program-due"
+                      className="label-md text-xs text-[var(--on-surface-variant)]"
+                    >
                       Due Date
                     </label>
                     <input
+                      id="assign-program-due"
                       type="date"
                       value={dueAt}
                       onChange={(e) => setDueAt(e.target.value)}
@@ -397,10 +460,14 @@ function ProgramsDashboardPage() {
                 </div>
 
                 <div className="input-group">
-                  <label className="label-md text-xs text-[var(--on-surface-variant)]">
+                  <label
+                    htmlFor="assign-program-recurrence"
+                    className="label-md text-xs text-[var(--on-surface-variant)]"
+                  >
                     Recurrence
                   </label>
                   <select
+                    id="assign-program-recurrence"
                     value={recurrence}
                     onChange={(e) =>
                       setRecurrence(e.target.value as 'none' | 'weekly' | 'biweekly' | 'monthly')

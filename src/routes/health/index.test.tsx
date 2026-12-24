@@ -147,7 +147,7 @@ describe('Health metrics feature', () => {
 
     await screen.findByText('Morning weigh-in')
 
-    fireEvent.click(screen.getByRole('button', { name: /Resting HR/i }))
+    fireEvent.click(screen.getByRole('tab', { name: /Resting HR/i }))
 
     await waitFor(() => {
       expect(getHealthMetricsHistoryMock).toHaveBeenCalledWith({

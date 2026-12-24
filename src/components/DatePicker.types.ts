@@ -1,4 +1,6 @@
 export interface DatePickerProps {
+  id?: string
+  ariaLabel?: string
   value: string
   onChange: (value: string) => void
   placeholder?: string

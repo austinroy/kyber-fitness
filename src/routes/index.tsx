@@ -158,9 +158,15 @@ function LandingPage() {
           <div className="lg:col-span-5">
             <div className="relative rounded-3xl bg-white/95 dark:bg-[#0D1018]/95 backdrop-blur-xl border border-slate-200/90 dark:border-white/10 p-6 shadow-[0_20px_50px_rgba(0,0,0,0.08)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)] text-slate-900 dark:text-white transition-all">
               {/* Persona Tab Switcher */}
-              <div className="flex items-center p-1 rounded-xl bg-slate-100/90 dark:bg-white/[0.04] border border-slate-200 dark:border-white/5 mb-5 text-xs">
+              <div
+                role="tablist"
+                aria-label="Preview mode"
+                className="flex items-center p-1 rounded-xl bg-slate-100/90 dark:bg-white/[0.04] border border-slate-200 dark:border-white/5 mb-5 text-xs"
+              >
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={activePersona === 'athlete'}
                   onClick={() => setActivePersona('athlete')}
                   className={`flex-1 py-1.5 rounded-lg font-bold transition flex items-center justify-center gap-1.5 ${
                     activePersona === 'athlete'
@@ -168,11 +174,13 @@ function LandingPage() {
                       : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  <Dumbbell className="w-3.5 h-3.5" />
+                  <Dumbbell aria-hidden="true" className="w-3.5 h-3.5" />
                   <span>Athlete View</span>
                 </button>
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={activePersona === 'coach'}
                   onClick={() => setActivePersona('coach')}
                   className={`flex-1 py-1.5 rounded-lg font-bold transition flex items-center justify-center gap-1.5 ${
                     activePersona === 'coach'
@@ -180,7 +188,7 @@ function LandingPage() {
                       : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  <Users className="w-3.5 h-3.5" />
+                  <Users aria-hidden="true" className="w-3.5 h-3.5" />
                   <span>Coach View</span>
                 </button>
               </div>
@@ -216,22 +224,24 @@ function LandingPage() {
                           kg
                         </span>
                       </div>
-                      <div className="flex items-center justify-center gap-1 pt-1">
+                      <div className="flex items-center justify-center gap-1.5 pt-1">
                         <button
                           type="button"
                           onClick={() => handleAdjustWeight(-2.5)}
-                          className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-800 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white flex items-center justify-center text-xs font-bold transition"
+                          className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-800 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white flex items-center justify-center text-xs font-bold transition"
                           title="Decrease 2.5kg"
+                          aria-label="Decrease weight by 2.5 kg"
                         >
-                          <Minus className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                          <Minus aria-hidden="true" className="w-3 h-3" />
                         </button>
                         <button
                           type="button"
                           onClick={() => handleAdjustWeight(2.5)}
-                          className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-lime-500/20 hover:bg-lime-500/30 text-lime-800 dark:bg-[#D4FF00]/20 dark:hover:bg-[#D4FF00]/40 dark:text-[#D4FF00] flex items-center justify-center text-xs font-bold transition"
+                          className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-lime-500/20 hover:bg-lime-500/30 text-lime-800 dark:bg-[#D4FF00]/20 dark:hover:bg-[#D4FF00]/40 dark:text-[#D4FF00] flex items-center justify-center text-xs font-bold transition"
                           title="Increase 2.5kg"
+                          aria-label="Increase weight by 2.5 kg"
                         >
-                          <Plus className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                          <Plus aria-hidden="true" className="w-3 h-3" />
                         </button>
                       </div>
                     </div>
@@ -247,7 +257,7 @@ function LandingPage() {
                           reps
                         </span>
                       </div>
-                      <div className="text-[10px] font-mono text-slate-500 dark:text-zinc-500 pb-1">
+                      <div className="text-[10px] font-mono text-slate-600 dark:text-zinc-400 pb-1">
                         RPE 8.5
                       </div>
                     </div>
@@ -258,10 +268,13 @@ function LandingPage() {
                         REST
                       </div>
                       <div className="text-lg sm:text-2xl font-black text-cyan-700 dark:text-[#00F0FF] tabular-nums my-1 flex items-center justify-center gap-1">
-                        <Timer className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-700 dark:text-[#00F0FF] animate-pulse" />
+                        <Timer
+                          aria-hidden="true"
+                          className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-700 dark:text-[#00F0FF] animate-pulse"
+                        />
                         <span>{formatTimer(restSeconds)}</span>
                       </div>
-                      <div className="text-[10px] font-mono text-slate-500 dark:text-zinc-500 pb-1">
+                      <div className="text-[10px] font-mono text-slate-600 dark:text-zinc-400 pb-1">
                         TIMER
                       </div>
                     </div>
@@ -475,9 +488,9 @@ function LandingPage() {
                   PROGRESS OVER TIME
                 </span>
               </div>
-              <h3 className="font-display font-black text-2xl text-slate-900 dark:text-white tracking-tight mt-1">
+              <h2 className="font-display font-black text-2xl text-slate-900 dark:text-white tracking-tight mt-1">
                 Body weight & strength trends
-              </h3>
+              </h2>
             </div>
             <div className="flex flex-wrap items-center gap-2 sm:gap-3 font-mono text-xs">
               <div className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-zinc-300">
@@ -496,6 +509,8 @@ function LandingPage() {
           {/* SVG Glow Area Chart */}
           <div className="relative h-44 sm:h-56 w-full pt-4">
             <svg
+              role="img"
+              aria-label="Sample body weight and strength trend chart showing +12.5% squat progress across 4 weeks"
               className="w-full h-full overflow-visible"
               viewBox="0 0 700 160"
               preserveAspectRatio="none"
@@ -570,7 +585,7 @@ function LandingPage() {
             </svg>
           </div>
 
-          <div className="flex justify-between text-[10px] font-mono text-slate-500 dark:text-zinc-500 pt-3 border-t border-slate-200 dark:border-white/5">
+          <div className="flex justify-between text-[10px] font-mono text-slate-600 dark:text-zinc-400 pt-3 border-t border-slate-200 dark:border-white/5">
             <span>WEEK 1</span>
             <span>WEEK 2</span>
             <span>WEEK 3</span>

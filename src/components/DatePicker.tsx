@@ -55,6 +55,8 @@ function formatDateDisplay(dateStr: string) {
 }
 
 export default function DatePicker({
+  id,
+  ariaLabel,
   value,
   onChange,
   placeholder = 'Select Date',
@@ -167,6 +169,7 @@ export default function DatePicker({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setIsOpen(false)
+        triggerRef.current?.focus()
       }
     }
 
@@ -199,17 +202,25 @@ export default function DatePicker({
     return (
       <div className="relative">
         <button
+          id={id}
           type="button"
           disabled={disabled}
+          aria-label={ariaLabel}
           className={`w-full flex items-center justify-between px-4 py-2 bg-[var(--surface-container-low)] text-[var(--on-surface-variant)]/60 border border-[var(--line)] rounded-xl cursor-not-allowed ${className}`}
         >
           <span className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[var(--on-surface-variant)] opacity-50 text-lg">
+            <span
+              aria-hidden="true"
+              className="material-symbols-outlined text-[var(--on-surface-variant)] opacity-50 text-lg"
+            >
               calendar_today
             </span>
             <span>{value ? formatDateDisplay(value) : placeholder}</span>
           </span>
-          <span className="material-symbols-outlined text-[var(--on-surface-variant)] opacity-50 text-lg">
+          <span
+            aria-hidden="true"
+            className="material-symbols-outlined text-[var(--on-surface-variant)] opacity-50 text-lg"
+          >
             expand_more
           </span>
         </button>
@@ -238,6 +249,7 @@ export default function DatePicker({
   const handleApply = () => {
     onChange(formatDateString(selectedYear, selectedMonth, selectedDay))
     setIsOpen(false)
+    triggerRef.current?.focus()
   }
 
   const handleReset = () => {
@@ -269,25 +281,35 @@ export default function DatePicker({
     <div className={`relative w-full ${isOpen ? 'z-30' : ''}`} ref={containerRef}>
       {/* Trigger Button */}
       <button
+        id={id}
         ref={triggerRef}
         type="button"
         disabled={disabled}
+        aria-label={ariaLabel}
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
         className={`w-full flex items-center justify-between px-4 py-2.5 bg-[var(--surface-container-low)] text-[var(--on-surface)] border border-[var(--line)] rounded-xl hover:border-[var(--primary-container)]/50 transition-all active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
       >
         <span className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-[var(--primary-container)] text-lg select-none">
+          <span
+            aria-hidden="true"
+            className="material-symbols-outlined text-[var(--primary-container)] text-lg select-none"
+          >
             calendar_today
           </span>
           <span
             className={
-              value ? 'text-[var(--on-surface)] font-medium' : 'text-[var(--on-surface-variant)]/60'
+              value ? 'text-[var(--on-surface)] font-medium' : 'text-[var(--on-surface-variant)]'
             }
           >
             {value ? formatDateDisplay(value) : placeholder}
           </span>
         </span>
-        <span className="material-symbols-outlined text-[var(--on-surface-variant)] text-lg select-none">
+        <span
+          aria-hidden="true"
+          className="material-symbols-outlined text-[var(--on-surface-variant)] text-lg select-none"
+        >
           expand_more
         </span>
       </button>
@@ -298,6 +320,9 @@ export default function DatePicker({
         createPortal(
           <div
             ref={dropdownRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Select date"
             style={dropdownStyle}
             className="bg-[var(--surface-container)] backdrop-blur-md border border-[var(--line)] rounded-xl shadow-2xl p-4 transition-all duration-200"
           >
@@ -310,9 +335,15 @@ export default function DatePicker({
             </div>
 
             {/* Tab Selector Bar */}
-            <div className="flex bg-[var(--surface-container-lowest)] p-1 rounded-xl border border-[var(--line)] mb-3">
+            <div
+              role="tablist"
+              aria-label="Date picker sections"
+              className="flex bg-[var(--surface-container-lowest)] p-1 rounded-xl border border-[var(--line)] mb-3"
+            >
               <button
                 type="button"
+                role="tab"
+                aria-selected={activeTab === 'month'}
                 onClick={() => setActiveTab('month')}
                 className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all ${
                   activeTab === 'month'
@@ -324,6 +355,8 @@ export default function DatePicker({
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={activeTab === 'date'}
                 onClick={() => setActiveTab('date')}
                 className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all ${
                   activeTab === 'date'
@@ -335,6 +368,8 @@ export default function DatePicker({
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={activeTab === 'year'}
                 onClick={() => setActiveTab('year')}
                 className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all ${
                   activeTab === 'year'
@@ -459,20 +494,38 @@ export default function DatePicker({
           <>
             {/* Backdrop Blur Overlay */}
             <div
-              onClick={() => setIsOpen(false)}
+              onClick={() => {
+                setIsOpen(false)
+                triggerRef.current?.focus()
+              }}
+              aria-hidden="true"
               className="fixed inset-0 bg-[color-mix(in_srgb,var(--background)_78%,transparent)] backdrop-blur-sm z-[9998] transition-opacity duration-300 opacity-100"
             />
 
             {/* Slide-Up Bottom Sheet */}
-            <div className="fixed bottom-0 left-0 w-full z-[9999] bg-[var(--surface-container)] rounded-t-[32px] overflow-hidden flex flex-col border-t border-[var(--line)] max-h-[90vh]">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Select date"
+              className="fixed bottom-0 left-0 w-full z-[9999] bg-[var(--surface-container)] rounded-t-[32px] overflow-hidden flex flex-col border-t border-[var(--line)] max-h-[90vh]"
+            >
               {/* Modal Header */}
               <div className="flex justify-between items-center w-full px-6 h-16 border-b border-[var(--line)] bg-[var(--surface-container-lowest)]">
                 <button
                   type="button"
+                  aria-label="Close date picker"
                   className="p-2 active:scale-95 transition-transform"
-                  onClick={() => setIsOpen(false)}
+                  onClick={() => {
+                    setIsOpen(false)
+                    triggerRef.current?.focus()
+                  }}
                 >
-                  <span className="material-symbols-outlined text-[var(--on-surface)]">close</span>
+                  <span
+                    aria-hidden="true"
+                    className="material-symbols-outlined text-[var(--on-surface)]"
+                  >
+                    close
+                  </span>
                 </button>
                 <h2 className="text-lg font-bold text-[var(--on-surface)]">Select Date</h2>
                 <button
@@ -495,9 +548,15 @@ export default function DatePicker({
                 </div>
 
                 {/* Tab Selector Bar */}
-                <div className="flex bg-[var(--surface-container-lowest)] p-1 rounded-xl border border-[var(--line)]">
+                <div
+                  role="tablist"
+                  aria-label="Date picker sections"
+                  className="flex bg-[var(--surface-container-lowest)] p-1 rounded-xl border border-[var(--line)]"
+                >
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'month'}
                     onClick={() => setActiveTab('month')}
                     className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
                       activeTab === 'month'
@@ -509,6 +568,8 @@ export default function DatePicker({
                   </button>
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'date'}
                     onClick={() => setActiveTab('date')}
                     className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
                       activeTab === 'date'
@@ -520,6 +581,8 @@ export default function DatePicker({
                   </button>
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'year'}
                     onClick={() => setActiveTab('year')}
                     className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
                       activeTab === 'year'
