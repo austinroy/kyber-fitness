@@ -82,132 +82,134 @@ function LogWorkoutPage() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    if (isLoaded && isSignedIn) {
-      // 1. Fetch user role
-      getCurrentUserProfile()
-        .then((res) => {
-          if (res && res.authenticated) {
-            if (!res.user) {
-              navigate({ to: '/onboarding/' })
-              return
-            }
-
-            const user = res.user
-            const userRole = user.role === 'trainer' ? 'trainer' : 'individual'
-
-            setRole(userRole)
-
-            // 2. Fetch exercises
-            getExercisesList()
-              .then((exs) => setExercisesList(exs || []))
-              .catch(() => {})
-
-            // 3. If trainer, fetch clients
-            if (userRole === 'trainer') {
-              getTrainerClientsList()
-                .then((clients) => {
-                  const active = clients?.filter((c) => c.status === 'active') || []
-                  setClientsList(active)
-                })
-                .catch(() => {})
-            }
-
-            // 4. If editing an existing session, load its details
-            if (editSessionId) {
-              setAssignmentLoading(true)
-              getWorkoutSessionDetails({
-                data: {
-                  sessionId: editSessionId,
-                  clientId: initialClientId || undefined,
-                },
-              })
-                .then((details: WorkoutSessionRecord) => {
-                  setTitle(details.title)
-                  setSessionDate(details.sessionDate)
-                  setDurationMinutes(details.durationMinutes ? String(details.durationMinutes) : '')
-                  setLocation(details.location || '')
-                  setSessionNotes(details.notes || '')
-
-                  const mapped: ExerciseInput[] = details.exercises.map((ex, idx) => ({
-                    exerciseId: ex.exerciseId,
-                    name: ex.name,
-                    category: ex.category,
-                    defaultUnit: ex.defaultUnit || 'kg',
-                    notes: ex.notes || '',
-                    blockName: '',
-                    orderIndex: idx,
-                    sets: ex.sets.map((s, sIdx) => ({
-                      setNumber: sIdx + 1,
-                      reps: s.reps != null ? String(s.reps) : '',
-                      weight: s.weight != null ? String(s.weight) : '',
-                      durationSeconds: s.durationSeconds != null ? String(s.durationSeconds) : '',
-                      distance: s.distance != null ? String(s.distance) : '',
-                      restSeconds: s.restSeconds != null ? String(s.restSeconds) : '',
-                      intensity: s.intensity || '',
-                      notes: s.notes || '',
-                    })),
-                  }))
-                  setAddedExercises(mapped)
-                })
-                .catch((err: unknown) => {
-                  console.error(err)
-                  setError(
-                    err instanceof Error ? err.message : 'Could not load workout session to edit.',
-                  )
-                })
-                .finally(() => setAssignmentLoading(false))
-            } else if (assignmentId && userRole === 'individual') {
-              setAssignmentLoading(true)
-              getAssignedWorkoutProgramDetails({ data: { assignmentId } })
-                .then(({ assignment, program }: AssignedWorkoutProgramDetails) => {
-                  setCoachName(assignment.trainerName)
-                  setProgramTitle(program.title)
-                  setTitle(program.title)
-                  setSessionNotes(
-                    `Assigned by Coach ${assignment.trainerName}: ${assignment.notes || program.notes || ''}`,
-                  )
-
-                  const prefilled = program.exercises.map((ex) => ({
-                    exerciseId: ex.exerciseId,
-                    name: ex.name,
-                    category: ex.category,
-                    defaultUnit: ex.defaultUnit || 'kg',
-                    notes: [ex.blockName ? `${ex.blockName} block` : '', ex.notes || '']
-                      .filter(Boolean)
-                      .join(': '),
-                    orderIndex: ex.orderIndex,
-                    blockName: ex.blockName || '',
-                    sets: ex.sets.map((s) => ({
-                      setNumber: s.setNumber,
-                      reps: s.reps?.toString() || '',
-                      weight: s.weight?.toString() || '',
-                      durationSeconds: s.durationSeconds?.toString() || '',
-                      distance: s.distance?.toString() || '',
-                      restSeconds: s.restSeconds?.toString() || '',
-                      intensity: s.intensity || '',
-                      notes: s.notes || '',
-                    })),
-                  }))
-                  setAddedExercises(prefilled)
-                })
-                .catch((err: unknown) => {
-                  console.error(err)
-                  setError(
-                    err instanceof Error ? err.message : 'Could not load this assigned routine.',
-                  )
-                })
-                .finally(() => setAssignmentLoading(false))
-            } else if (assignmentId && userRole === 'trainer') {
-              setError(
-                'Coach accounts cannot complete athlete program assignments from this screen.',
-              )
-            }
-
-            setLoading(false)
-          }
-        })
-        .catch(() => setLoading(false))
+    if (!isLoaded) return
+    if (!isSignedIn) {
+      navigate({ to: '/sign-in' })
+      return
     }
+
+    // 1. Fetch user role
+    getCurrentUserProfile()
+      .then((res) => {
+        if (res && res.authenticated) {
+          if (!res.user) {
+            navigate({ to: '/onboarding/' })
+            return
+          }
+
+          const user = res.user
+          const userRole = user.role === 'trainer' ? 'trainer' : 'individual'
+
+          setRole(userRole)
+
+          // 2. Fetch exercises
+          getExercisesList()
+            .then((exs) => setExercisesList(exs || []))
+            .catch(() => {})
+
+          // 3. If trainer, fetch clients
+          if (userRole === 'trainer') {
+            getTrainerClientsList()
+              .then((clients) => {
+                const active = clients?.filter((c) => c.status === 'active') || []
+                setClientsList(active)
+              })
+              .catch(() => {})
+          }
+
+          // 4. If editing an existing session, load its details
+          if (editSessionId) {
+            setAssignmentLoading(true)
+            getWorkoutSessionDetails({
+              data: {
+                sessionId: editSessionId,
+                clientId: initialClientId || undefined,
+              },
+            })
+              .then((details: WorkoutSessionRecord) => {
+                setTitle(details.title)
+                setSessionDate(details.sessionDate)
+                setDurationMinutes(details.durationMinutes ? String(details.durationMinutes) : '')
+                setLocation(details.location || '')
+                setSessionNotes(details.notes || '')
+
+                const mapped: ExerciseInput[] = details.exercises.map((ex, idx) => ({
+                  exerciseId: ex.exerciseId,
+                  name: ex.name,
+                  category: ex.category,
+                  defaultUnit: ex.defaultUnit || 'kg',
+                  notes: ex.notes || '',
+                  blockName: '',
+                  orderIndex: idx,
+                  sets: ex.sets.map((s, sIdx) => ({
+                    setNumber: sIdx + 1,
+                    reps: s.reps != null ? String(s.reps) : '',
+                    weight: s.weight != null ? String(s.weight) : '',
+                    durationSeconds: s.durationSeconds != null ? String(s.durationSeconds) : '',
+                    distance: s.distance != null ? String(s.distance) : '',
+                    restSeconds: s.restSeconds != null ? String(s.restSeconds) : '',
+                    intensity: s.intensity || '',
+                    notes: s.notes || '',
+                  })),
+                }))
+                setAddedExercises(mapped)
+              })
+              .catch((err: unknown) => {
+                console.error(err)
+                setError(
+                  err instanceof Error ? err.message : 'Could not load workout session to edit.',
+                )
+              })
+              .finally(() => setAssignmentLoading(false))
+          } else if (assignmentId && userRole === 'individual') {
+            setAssignmentLoading(true)
+            getAssignedWorkoutProgramDetails({ data: { assignmentId } })
+              .then(({ assignment, program }: AssignedWorkoutProgramDetails) => {
+                setCoachName(assignment.trainerName)
+                setProgramTitle(program.title)
+                setTitle(program.title)
+                setSessionNotes(
+                  `Assigned by Coach ${assignment.trainerName}: ${assignment.notes || program.notes || ''}`,
+                )
+
+                const prefilled = program.exercises.map((ex) => ({
+                  exerciseId: ex.exerciseId,
+                  name: ex.name,
+                  category: ex.category,
+                  defaultUnit: ex.defaultUnit || 'kg',
+                  notes: [ex.blockName ? `${ex.blockName} block` : '', ex.notes || '']
+                    .filter(Boolean)
+                    .join(': '),
+                  orderIndex: ex.orderIndex,
+                  blockName: ex.blockName || '',
+                  sets: ex.sets.map((s) => ({
+                    setNumber: s.setNumber,
+                    reps: s.reps?.toString() || '',
+                    weight: s.weight?.toString() || '',
+                    durationSeconds: s.durationSeconds?.toString() || '',
+                    distance: s.distance?.toString() || '',
+                    restSeconds: s.restSeconds?.toString() || '',
+                    intensity: s.intensity || '',
+                    notes: s.notes || '',
+                  })),
+                }))
+                setAddedExercises(prefilled)
+              })
+              .catch((err: unknown) => {
+                console.error(err)
+                setError(
+                  err instanceof Error ? err.message : 'Could not load this assigned routine.',
+                )
+              })
+              .finally(() => setAssignmentLoading(false))
+          } else if (assignmentId && userRole === 'trainer') {
+            setError('Coach accounts cannot complete athlete program assignments from this screen.')
+          }
+
+          setLoading(false)
+        }
+      })
+      .catch(() => setLoading(false))
   }, [isLoaded, isSignedIn, assignmentId, editSessionId, initialClientId])
 
   const handleAddExercise = (ex: ExerciseRecord) => {
@@ -512,9 +514,10 @@ function LogWorkoutPage() {
       ex.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       ex.category.toLowerCase().includes(searchQuery.toLowerCase()),
   )
+  const totalSets = addedExercises.reduce((sum, ex) => sum + ex.sets.length, 0)
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 py-2">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 py-2 pb-4">
       {/* Detail Header */}
       <div className="flex flex-wrap justify-between items-center gap-4 border-b border-slate-200 dark:border-white/5 pb-4">
         <div>
@@ -522,27 +525,6 @@ function LogWorkoutPage() {
           <h1 className="headline-lg font-black text-slate-900 dark:text-white m-0">
             {editSessionId ? 'EDIT WORKOUT' : 'LOG WORKOUT'}
           </h1>
-        </div>
-        <div className="flex gap-3">
-          <button
-            type="button"
-            onClick={() =>
-              editSessionId
-                ? navigate({ to: '/workouts/$sessionId', params: { sessionId: editSessionId } })
-                : navigate({ to: '/workouts/' })
-            }
-            className="btn btn-secondary text-xs py-2 px-4"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saving}
-            className={`btn btn-primary text-xs py-2 px-4 ${saving ? 'btn-disabled' : ''}`}
-          >
-            {saving ? 'Saving...' : editSessionId ? 'Save Changes' : 'Save Workout'}
-          </button>
         </div>
       </div>
 
@@ -564,15 +546,6 @@ function LogWorkoutPage() {
               by Coach <strong className="text-slate-900 dark:text-white">{coachName}</strong>.
             </p>
           </div>
-        </div>
-      )}
-
-      {error && (
-        <div
-          role="alert"
-          className="p-4 rounded-md bg-red-950/40 border border-red-900 text-red-300 body-md"
-        >
-          {error}
         </div>
       )}
 
@@ -1048,6 +1021,59 @@ function LogWorkoutPage() {
               ))}
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Pinned Bottom Action Bar */}
+      <div
+        role="region"
+        aria-label="Workout actions"
+        className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-4 z-30 rounded-2xl bg-white/92 dark:bg-[#0D1018]/92 backdrop-blur-xl border border-slate-200/90 dark:border-white/10 shadow-[0_10px_30px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.55)] p-3 sm:px-5 sm:py-3.5 space-y-2.5"
+      >
+        {error && (
+          <div
+            role="alert"
+            className="p-2.5 rounded-lg bg-red-950/40 border border-red-900 text-red-300 text-xs"
+          >
+            {error}
+          </div>
+        )}
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white truncate m-0">
+              {title.trim() || 'Untitled Workout'}
+            </p>
+            <p className="text-[11px] font-mono text-slate-600 dark:text-zinc-400 m-0">
+              {addedExercises.length} exercise{addedExercises.length === 1 ? '' : 's'} · {totalSets}{' '}
+              set{totalSets === 1 ? '' : 's'}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2.5 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={() =>
+                editSessionId
+                  ? navigate({ to: '/workouts/$sessionId', params: { sessionId: editSessionId } })
+                  : navigate({ to: '/workouts/' })
+              }
+              className="btn btn-secondary flex-1 sm:flex-initial min-h-[38px] text-xs py-2 px-4"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving}
+              className={`btn btn-primary flex-1 sm:flex-initial min-h-[38px] text-xs py-2 px-5 flex items-center justify-center gap-1.5 ${saving ? 'btn-disabled' : ''}`}
+            >
+              <span aria-hidden="true" className="material-symbols-outlined text-sm">
+                {saving ? 'hourglass_top' : 'check'}
+              </span>
+              <span>{saving ? 'Saving...' : editSessionId ? 'Save Changes' : 'Save Workout'}</span>
+            </button>
+          </div>
         </div>
       </div>
 
