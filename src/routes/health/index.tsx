@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useUser } from '@clerk/tanstack-start'
 import { useEffect, useState } from 'react'
+import ConfirmDialog from '../../components/ConfirmDialog'
 import {
   getCurrentUserProfile,
   getHealthMetricsHistory,
@@ -48,6 +49,7 @@ function HealthDashboardPage() {
   const [editNotes, setEditNotes] = useState('')
   const [successMsg, setSuccessMsg] = useState('')
   const [errorMsg, setErrorMsg] = useState('')
+  const [pendingDeleteMetric, setPendingDeleteMetric] = useState<HealthMetricRecord | null>(null)
 
   // Load and sync dashboard details
   useEffect(() => {
@@ -207,8 +209,8 @@ function HealthDashboardPage() {
     }
   }
 
-  const handleMetricDelete = async (metric: HealthMetricRecord) => {
-    if (!window.confirm('Delete this entry? This can’t be undone.')) return
+  const handleConfirmMetricDelete = async () => {
+    if (!pendingDeleteMetric) return
 
     setLogging(true)
     setErrorMsg('')
@@ -217,7 +219,7 @@ function HealthDashboardPage() {
     try {
       await deleteHealthMetric({
         data: {
-          metricId: metric.id,
+          metricId: pendingDeleteMetric.id,
           clientId: selectedClientId || undefined,
         },
       })
@@ -227,6 +229,7 @@ function HealthDashboardPage() {
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Couldn't delete this entry.")
     } finally {
+      setPendingDeleteMetric(null)
       setLogging(false)
     }
   }
@@ -692,7 +695,8 @@ function HealthDashboardPage() {
                                 type="button"
                                 className="btn btn-danger py-1 px-2 text-[10px]"
                                 disabled={logging}
-                                onClick={() => handleMetricDelete(m)}
+                                aria-label={`Delete ${getMetricLabel(activeMetric).toLowerCase()} entry ${Number(m.value).toFixed(1)} ${m.unit}`}
+                                onClick={() => setPendingDeleteMetric(m)}
                               >
                                 Delete
                               </button>
@@ -840,6 +844,20 @@ function HealthDashboardPage() {
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteMetric)}
+        title="Delete Health Entry"
+        description={
+          pendingDeleteMetric
+            ? `Delete this ${getMetricLabel(activeMetric).toLowerCase()} entry (${Number(pendingDeleteMetric.value).toFixed(1)} ${pendingDeleteMetric.unit})? This can’t be undone.`
+            : ''
+        }
+        confirmLabel="Delete Entry"
+        loading={logging}
+        onConfirm={handleConfirmMetricDelete}
+        onCancel={() => setPendingDeleteMetric(null)}
+      />
     </div>
   )
 }
