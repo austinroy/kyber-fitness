@@ -11,37 +11,104 @@ export default function ConfirmDialog({
   variant = 'danger',
   badgeLabel,
   loading = false,
+  error,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
   const titleId = useId()
   const descriptionId = useId()
+  const dialogRef = useRef<HTMLDivElement>(null)
   const cancelButtonRef = useRef<HTMLButtonElement>(null)
   const previousFocusRef = useRef<HTMLElement | null>(null)
+  const onCancelRef = useRef(onCancel)
+  const loadingRef = useRef(loading)
+
+  onCancelRef.current = onCancel
+  loadingRef.current = loading
 
   useEffect(() => {
     if (!open) return
 
     previousFocusRef.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null
-    cancelButtonRef.current?.focus()
+
+    if (cancelButtonRef.current && !cancelButtonRef.current.disabled) {
+      cancelButtonRef.current.focus()
+    } else {
+      dialogRef.current?.focus()
+    }
 
     const originalOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
+    return () => {
+      document.body.style.overflow = originalOverflow
+      if (previousFocusRef.current?.isConnected) {
+        previousFocusRef.current.focus()
+      }
+      previousFocusRef.current = null
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (!open || !loading) return
+    if (!dialogRef.current?.contains(document.activeElement)) {
+      dialogRef.current?.focus()
+    }
+  }, [open, loading])
+
+  useEffect(() => {
+    if (!open) return
+
+    const focusableSelector =
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !loading) {
-        onCancel()
+      if (event.key === 'Escape') {
+        if (!loadingRef.current) {
+          event.preventDefault()
+          onCancelRef.current()
+        }
+        return
+      }
+
+      if (event.key !== 'Tab') return
+
+      const dialog = dialogRef.current
+      if (!dialog) return
+
+      const focusableElements = Array.from(dialog.querySelectorAll<HTMLElement>(focusableSelector))
+
+      if (focusableElements.length === 0) {
+        event.preventDefault()
+        dialog.focus()
+        return
+      }
+
+      const firstElement = focusableElements[0]
+      const lastElement = focusableElements[focusableElements.length - 1]
+      const activeElement = document.activeElement
+
+      if (!dialog.contains(activeElement)) {
+        event.preventDefault()
+        ;(event.shiftKey ? lastElement : firstElement).focus()
+        return
+      }
+
+      if (event.shiftKey && (activeElement === firstElement || activeElement === dialog)) {
+        event.preventDefault()
+        lastElement.focus()
+      } else if (!event.shiftKey && activeElement === lastElement) {
+        event.preventDefault()
+        firstElement.focus()
       }
     }
 
     window.addEventListener('keydown', handleKeyDown)
     return () => {
-      document.body.style.overflow = originalOverflow
       window.removeEventListener('keydown', handleKeyDown)
-      previousFocusRef.current?.focus()
     }
-  }, [open, loading, onCancel])
+  }, [open])
 
   if (!open || typeof document === 'undefined') {
     return null
@@ -58,12 +125,15 @@ export default function ConfirmDialog({
       }}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="alertdialog"
         aria-modal="true"
+        aria-busy={loading || undefined}
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         onClick={(event) => event.stopPropagation()}
-        className={`card w-full max-w-md relative overflow-hidden space-y-5 bg-white dark:bg-[#111622] shadow-2xl max-h-[88vh] overflow-y-auto ${
+        className={`card w-full max-w-md relative overflow-hidden space-y-5 bg-white dark:bg-[#111622] shadow-2xl max-h-[88vh] overflow-y-auto focus:outline-none ${
           isDanger
             ? 'border border-red-500/35 dark:border-red-500/40'
             : 'border border-lime-600/35 dark:border-[var(--primary-container)]/40'
@@ -115,7 +185,7 @@ export default function ConfirmDialog({
             disabled={loading}
             aria-label="Close confirmation dialog"
             onClick={onCancel}
-            className="text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-lg transition disabled:opacity-50"
+            className="text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg transition disabled:opacity-50"
           >
             <span aria-hidden="true" className="material-symbols-outlined text-xl">
               close
@@ -129,6 +199,15 @@ export default function ConfirmDialog({
         >
           {description}
         </p>
+
+        {error && (
+          <div
+            role="alert"
+            className="p-3 rounded-lg bg-red-950/40 border border-red-900 text-red-300 text-xs"
+          >
+            {error}
+          </div>
+        )}
 
         <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-3 border-t border-slate-200 dark:border-white/10">
           <button

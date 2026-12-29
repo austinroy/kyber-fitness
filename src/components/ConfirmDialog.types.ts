@@ -9,6 +9,7 @@ export interface ConfirmDialogProps {
   variant?: ConfirmDialogVariant
   badgeLabel?: string
   loading?: boolean
+  error?: string
   onConfirm: () => void | Promise<void>
   onCancel: () => void
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ConfirmDialog from './ConfirmDialog'
 import type { WorkoutSessionExerciseRecord, WorkoutSetRecord } from '../types/domain'
 import type {
@@ -57,8 +57,10 @@ function toPersistPayload(
 export default function WorkoutExercisesManager({
   session,
   saving = false,
+  headingLevel = 'h3',
   onSaveExercises,
 }: WorkoutExercisesManagerProps) {
+  const ExerciseHeading = headingLevel
   const [editingExerciseId, setEditingExerciseId] = useState<string | null>(null)
   const [draftExerciseNotes, setDraftExerciseNotes] = useState('')
 
@@ -87,6 +89,40 @@ export default function WorkoutExercisesManager({
   const [pendingDelete, setPendingDelete] = useState<PendingDeleteTarget | null>(null)
   const [localError, setLocalError] = useState('')
 
+  const exerciseNotesInputRef = useRef<HTMLInputElement>(null)
+  const editSetFirstInputRef = useRef<HTMLInputElement>(null)
+  const newSetFirstInputRef = useRef<HTMLInputElement>(null)
+  const triggerButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const pendingFocusKeyRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (editingExerciseId) {
+      exerciseNotesInputRef.current?.focus()
+    }
+  }, [editingExerciseId])
+
+  useEffect(() => {
+    if (editingSetKey) {
+      editSetFirstInputRef.current?.focus()
+    }
+  }, [editingSetKey])
+
+  useEffect(() => {
+    if (addingSetForExerciseId) {
+      newSetFirstInputRef.current?.focus()
+    }
+  }, [addingSetForExerciseId])
+
+  useEffect(() => {
+    const key = pendingFocusKeyRef.current
+    if (!key) return
+    pendingFocusKeyRef.current = null
+    const target = triggerButtonRefs.current[key]
+    if (target?.isConnected) {
+      target.focus()
+    }
+  }, [editingExerciseId, editingSetKey, addingSetForExerciseId])
+
   const startEditExercise = (exercise: WorkoutSessionExerciseRecord) => {
     setLocalError('')
     setEditingExerciseId(exercise.id)
@@ -105,6 +141,7 @@ export default function WorkoutExercisesManager({
     )
 
     await onSaveExercises(nextExercises)
+    pendingFocusKeyRef.current = `edit-exercise:${exercise.id}`
     setEditingExerciseId(null)
   }
 
@@ -146,6 +183,7 @@ export default function WorkoutExercisesManager({
     })
 
     await onSaveExercises(nextExercises)
+    pendingFocusKeyRef.current = `edit-set:${exercise.id}:${set.id}`
     setEditingSetKey(null)
   }
 
@@ -204,6 +242,7 @@ export default function WorkoutExercisesManager({
     })
 
     await onSaveExercises(nextExercises)
+    pendingFocusKeyRef.current = `add-set:${exercise.id}`
     setAddingSetForExerciseId(null)
   }
 
@@ -272,12 +311,12 @@ export default function WorkoutExercisesManager({
             {/* Exercise Header */}
             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 border-b border-slate-200 dark:border-white/5 pb-2.5">
               <div className="flex flex-wrap items-center gap-2 min-w-0">
-                <span className="label-md text-xs text-slate-500 dark:text-zinc-400">
+                <span className="label-md text-xs text-slate-600 dark:text-zinc-400">
                   #{exerciseIndex + 1}
                 </span>
-                <h3 className="headline-md text-slate-900 dark:text-white font-bold text-base m-0 break-words">
+                <ExerciseHeading className="headline-md text-slate-900 dark:text-white font-bold text-base m-0 break-words">
                   {exercise.name}
-                </h3>
+                </ExerciseHeading>
                 <span className="chip chip-cyan py-0.5 px-2 text-[10px]">{exercise.category}</span>
               </div>
 
@@ -288,7 +327,8 @@ export default function WorkoutExercisesManager({
                       type="button"
                       disabled={saving}
                       onClick={() => handleSaveExercise(exercise)}
-                      className="btn btn-primary py-1 px-2.5 text-[10px]"
+                      aria-label={`Save notes for ${exercise.name}`}
+                      className="btn btn-primary min-h-[28px] py-1.5 px-2.5 text-[11px]"
                     >
                       {saving ? 'Saving...' : 'Save'}
                     </button>
@@ -296,10 +336,12 @@ export default function WorkoutExercisesManager({
                       type="button"
                       disabled={saving}
                       onClick={() => {
+                        pendingFocusKeyRef.current = `edit-exercise:${exercise.id}`
                         setEditingExerciseId(null)
                         setLocalError('')
                       }}
-                      className="btn btn-secondary py-1 px-2.5 text-[10px]"
+                      aria-label={`Cancel editing ${exercise.name}`}
+                      className="btn btn-secondary min-h-[28px] py-1.5 px-2.5 text-[11px]"
                     >
                       Cancel
                     </button>
@@ -307,11 +349,14 @@ export default function WorkoutExercisesManager({
                 ) : (
                   <>
                     <button
+                      ref={(el) => {
+                        triggerButtonRefs.current[`edit-exercise:${exercise.id}`] = el
+                      }}
                       type="button"
                       disabled={saving}
                       onClick={() => startEditExercise(exercise)}
                       aria-label={`Edit ${exercise.name}`}
-                      className="btn btn-secondary py-1 px-2.5 text-[10px]"
+                      className="btn btn-secondary min-h-[28px] py-1.5 px-2.5 text-[11px]"
                     >
                       Edit
                     </button>
@@ -320,7 +365,7 @@ export default function WorkoutExercisesManager({
                       disabled={saving}
                       onClick={() => setPendingDelete({ type: 'exercise', exercise })}
                       aria-label={`Delete ${exercise.name}`}
-                      className="btn btn-danger py-1 px-2.5 text-[10px]"
+                      className="btn btn-danger min-h-[28px] py-1.5 px-2.5 text-[11px]"
                     >
                       Delete
                     </button>
@@ -339,6 +384,7 @@ export default function WorkoutExercisesManager({
                   Exercise Notes
                 </label>
                 <input
+                  ref={exerciseNotesInputRef}
                   id={`exercise-notes-${exercise.id}`}
                   type="text"
                   value={draftExerciseNotes}
@@ -358,24 +404,43 @@ export default function WorkoutExercisesManager({
             {/* Sets Table */}
             <div className="overflow-x-auto -mx-1 px-1">
               <table className="w-full text-left border-collapse text-xs min-w-[620px]">
+                <caption className="sr-only">{exercise.name} sets</caption>
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-white/5 text-[var(--on-surface-variant)]">
-                    <th className="py-2 font-semibold w-12">Set</th>
+                    <th scope="col" className="py-2 font-semibold w-12">
+                      Set
+                    </th>
                     {isCardio ? (
                       <>
-                        <th className="py-2 font-semibold">Duration</th>
-                        <th className="py-2 font-semibold">Distance</th>
+                        <th scope="col" className="py-2 font-semibold">
+                          Duration
+                        </th>
+                        <th scope="col" className="py-2 font-semibold">
+                          Distance
+                        </th>
                       </>
                     ) : (
                       <>
-                        <th className="py-2 font-semibold">Reps</th>
-                        <th className="py-2 font-semibold">Weight</th>
+                        <th scope="col" className="py-2 font-semibold">
+                          Reps
+                        </th>
+                        <th scope="col" className="py-2 font-semibold">
+                          Weight
+                        </th>
                       </>
                     )}
-                    <th className="py-2 font-semibold">Rest</th>
-                    <th className="py-2 font-semibold">Intensity</th>
-                    <th className="py-2 font-semibold">Notes</th>
-                    <th className="py-2 font-semibold text-right">Actions</th>
+                    <th scope="col" className="py-2 font-semibold">
+                      Rest
+                    </th>
+                    <th scope="col" className="py-2 font-semibold">
+                      Intensity
+                    </th>
+                    <th scope="col" className="py-2 font-semibold">
+                      Notes
+                    </th>
+                    <th scope="col" className="py-2 font-semibold text-right">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -388,15 +453,16 @@ export default function WorkoutExercisesManager({
                         key={set.id}
                         className="border-b border-slate-100 dark:border-white/[0.02] hover:bg-slate-100/60 dark:hover:bg-white/[0.01]"
                       >
-                        <td className="py-2 font-bold text-slate-900 dark:text-white">
+                        <th scope="row" className="py-2 font-bold text-slate-900 dark:text-white">
                           #{set.setNumber}
-                        </td>
+                        </th>
 
                         {isCardio ? (
                           <>
                             <td className="py-1.5 pr-2">
                               {isEditingSet ? (
                                 <input
+                                  ref={editSetFirstInputRef}
                                   type="number"
                                   aria-label={`${exercise.name} set ${set.setNumber} duration in seconds`}
                                   value={draftSet.durationSeconds}
@@ -444,6 +510,7 @@ export default function WorkoutExercisesManager({
                             <td className="py-1.5 pr-2">
                               {isEditingSet ? (
                                 <input
+                                  ref={editSetFirstInputRef}
                                   type="number"
                                   aria-label={`${exercise.name} set ${set.setNumber} reps`}
                                   value={draftSet.reps}
@@ -494,7 +561,7 @@ export default function WorkoutExercisesManager({
                               placeholder="secs"
                             />
                           ) : (
-                            <span className="text-slate-500 dark:text-zinc-400">
+                            <span className="text-slate-600 dark:text-zinc-400">
                               {set.restSeconds ? `${set.restSeconds}s` : '--'}
                             </span>
                           )}
@@ -532,7 +599,7 @@ export default function WorkoutExercisesManager({
                               placeholder="Notes"
                             />
                           ) : (
-                            <span className="text-slate-500 dark:text-zinc-400 italic">
+                            <span className="text-slate-600 dark:text-zinc-400 italic">
                               {set.notes || '--'}
                             </span>
                           )}
@@ -545,15 +612,20 @@ export default function WorkoutExercisesManager({
                                 type="button"
                                 disabled={saving}
                                 onClick={() => handleSaveSet(exercise, set)}
-                                className="btn btn-primary py-1 px-2 text-[10px]"
+                                aria-label={`Save set ${set.setNumber} of ${exercise.name}`}
+                                className="btn btn-primary min-h-[28px] py-1.5 px-2.5 text-[11px]"
                               >
                                 Save
                               </button>
                               <button
                                 type="button"
                                 disabled={saving}
-                                onClick={() => setEditingSetKey(null)}
-                                className="btn btn-secondary py-1 px-2 text-[10px]"
+                                onClick={() => {
+                                  pendingFocusKeyRef.current = `edit-set:${exercise.id}:${set.id}`
+                                  setEditingSetKey(null)
+                                }}
+                                aria-label={`Cancel editing set ${set.setNumber} of ${exercise.name}`}
+                                className="btn btn-secondary min-h-[28px] py-1.5 px-2.5 text-[11px]"
                               >
                                 Cancel
                               </button>
@@ -561,11 +633,15 @@ export default function WorkoutExercisesManager({
                           ) : (
                             <div className="inline-flex items-center gap-1.5">
                               <button
+                                ref={(el) => {
+                                  triggerButtonRefs.current[`edit-set:${exercise.id}:${set.id}`] =
+                                    el
+                                }}
                                 type="button"
                                 disabled={saving}
                                 onClick={() => startEditSet(exercise.id, set)}
                                 aria-label={`Edit set ${set.setNumber} of ${exercise.name}`}
-                                className="btn btn-secondary py-1 px-2 text-[10px]"
+                                className="btn btn-secondary min-h-[28px] py-1.5 px-2.5 text-[11px]"
                               >
                                 Edit
                               </button>
@@ -574,7 +650,7 @@ export default function WorkoutExercisesManager({
                                 disabled={saving}
                                 onClick={() => setPendingDelete({ type: 'set', exercise, set })}
                                 aria-label={`Delete set ${set.setNumber} of ${exercise.name}`}
-                                className="btn btn-danger py-1 px-2 text-[10px]"
+                                className="btn btn-danger min-h-[28px] py-1.5 px-2.5 text-[11px]"
                               >
                                 Delete
                               </button>
@@ -588,13 +664,14 @@ export default function WorkoutExercisesManager({
                   {/* Inline Add Set Row */}
                   {addingSetForExerciseId === exercise.id && (
                     <tr className="border-b border-slate-100 dark:border-white/[0.02] bg-lime-500/5 dark:bg-[#D4FF00]/5">
-                      <td className="py-2 font-bold text-lime-700 dark:text-[#D4FF00]">
+                      <th scope="row" className="py-2 font-bold text-lime-700 dark:text-[#D4FF00]">
                         #{exercise.sets.length + 1}
-                      </td>
+                      </th>
                       {isCardio ? (
                         <>
                           <td className="py-1.5 pr-2">
                             <input
+                              ref={newSetFirstInputRef}
                               type="number"
                               aria-label={`New set duration in seconds for ${exercise.name}`}
                               value={newSetDraft.durationSeconds}
@@ -626,6 +703,7 @@ export default function WorkoutExercisesManager({
                         <>
                           <td className="py-1.5 pr-2">
                             <input
+                              ref={newSetFirstInputRef}
                               type="number"
                               aria-label={`New set reps for ${exercise.name}`}
                               value={newSetDraft.reps}
@@ -693,15 +771,20 @@ export default function WorkoutExercisesManager({
                             type="button"
                             disabled={saving}
                             onClick={() => handleSaveNewSet(exercise)}
-                            className="btn btn-primary py-1 px-2 text-[10px]"
+                            aria-label={`Save new set for ${exercise.name}`}
+                            className="btn btn-primary min-h-[28px] py-1.5 px-2.5 text-[11px]"
                           >
                             Save
                           </button>
                           <button
                             type="button"
                             disabled={saving}
-                            onClick={() => setAddingSetForExerciseId(null)}
-                            className="btn btn-secondary py-1 px-2 text-[10px]"
+                            onClick={() => {
+                              pendingFocusKeyRef.current = `add-set:${exercise.id}`
+                              setAddingSetForExerciseId(null)
+                            }}
+                            aria-label={`Cancel adding set to ${exercise.name}`}
+                            className="btn btn-secondary min-h-[28px] py-1.5 px-2.5 text-[11px]"
                           >
                             Cancel
                           </button>
@@ -716,10 +799,14 @@ export default function WorkoutExercisesManager({
             {addingSetForExerciseId !== exercise.id && (
               <div className="pt-1">
                 <button
+                  ref={(el) => {
+                    triggerButtonRefs.current[`add-set:${exercise.id}`] = el
+                  }}
                   type="button"
                   disabled={saving}
                   onClick={() => startAddSet(exercise)}
-                  className="btn btn-secondary py-1 px-3 text-[10px] flex items-center gap-1"
+                  aria-label={`Add set to ${exercise.name}`}
+                  className="btn btn-secondary min-h-[28px] py-1.5 px-3 text-[11px] flex items-center gap-1"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-xs">
                     add

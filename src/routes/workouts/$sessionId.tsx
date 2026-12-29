@@ -157,11 +157,12 @@ function WorkoutSessionDetailPage() {
 
     try {
       await deleteWorkoutSession({ data: { sessionId: session.id } })
-      setShowDeleteConfirm(false)
       navigate({ to: '/workouts' })
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to delete workout.')
       setSaving(false)
+    } finally {
+      setShowDeleteConfirm(false)
     }
   }
 
@@ -375,6 +376,7 @@ function WorkoutSessionDetailPage() {
         <WorkoutExercisesManager
           session={session}
           saving={saving}
+          headingLevel="h2"
           onSaveExercises={handleSaveExercises}
         />
       </div>

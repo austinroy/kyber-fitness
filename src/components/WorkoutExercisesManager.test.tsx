@@ -63,7 +63,7 @@ describe('WorkoutExercisesManager', () => {
     fireEvent.change(screen.getByLabelText('Exercise Notes'), {
       target: { value: 'Paused reps' },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save notes for Barbell Back Squat' }))
 
     await waitFor(() => {
       expect(onSaveExercises).toHaveBeenCalledWith([
@@ -88,7 +88,7 @@ describe('WorkoutExercisesManager', () => {
     fireEvent.change(screen.getByLabelText('Barbell Back Squat set 1 reps'), {
       target: { value: '6' },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save set 1 of Barbell Back Squat' }))
 
     await waitFor(() => {
       expect(onSaveExercises).toHaveBeenCalledWith([
@@ -134,5 +134,68 @@ describe('WorkoutExercisesManager', () => {
     await waitFor(() => {
       expect(onSaveExercises).toHaveBeenCalledWith([])
     })
+  })
+
+  it('respects headingLevel prop and renders semantic table markup', () => {
+    const { rerender } = render(
+      <WorkoutExercisesManager
+        session={sampleSession}
+        headingLevel="h2"
+        onSaveExercises={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Barbell Back Squat' })).toBeTruthy()
+    const table = screen.getByRole('table', { name: 'Barbell Back Squat sets' })
+    expect(table.querySelector('caption.sr-only')?.textContent).toBe('Barbell Back Squat sets')
+    expect(table.querySelectorAll('thead th[scope="col"]').length).toBeGreaterThan(0)
+    expect(table.querySelectorAll('tbody th[scope="row"]').length).toBe(2)
+
+    rerender(
+      <WorkoutExercisesManager
+        session={sampleSession}
+        headingLevel="h4"
+        onSaveExercises={vi.fn()}
+      />,
+    )
+    expect(screen.getByRole('heading', { level: 4, name: 'Barbell Back Squat' })).toBeTruthy()
+  })
+
+  it('moves focus to the first input on inline edit/add and restores focus on cancel', () => {
+    render(<WorkoutExercisesManager session={sampleSession} onSaveExercises={vi.fn()} />)
+
+    // Exercise notes edit
+    const editExerciseBtn = screen.getByRole('button', { name: 'Edit Barbell Back Squat' })
+    editExerciseBtn.focus()
+    fireEvent.click(editExerciseBtn)
+    expect(document.activeElement).toBe(screen.getByLabelText('Exercise Notes'))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel editing Barbell Back Squat' }))
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'Edit Barbell Back Squat' }),
+    )
+
+    // Set inline edit
+    const editSetBtn = screen.getByRole('button', { name: 'Edit set 1 of Barbell Back Squat' })
+    editSetBtn.focus()
+    fireEvent.click(editSetBtn)
+    expect(document.activeElement).toBe(screen.getByLabelText('Barbell Back Squat set 1 reps'))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Cancel editing set 1 of Barbell Back Squat' }),
+    )
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'Edit set 1 of Barbell Back Squat' }),
+    )
+
+    // Add set inline
+    const addSetBtn = screen.getByRole('button', { name: 'Add set to Barbell Back Squat' })
+    addSetBtn.focus()
+    fireEvent.click(addSetBtn)
+    expect(document.activeElement).toBe(
+      screen.getByLabelText('New set reps for Barbell Back Squat'),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel adding set to Barbell Back Squat' }))
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'Add set to Barbell Back Squat' }),
+    )
   })
 })

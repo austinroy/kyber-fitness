@@ -280,12 +280,12 @@ function LogWorkoutPage() {
             .filter((item) => item.exerciseId !== ex.id)
             .map((item, idx) => ({ ...item, orderIndex: idx })),
         )
-        setPendingDeleteExercise(null)
       }
     } catch (err: unknown) {
       console.error(err)
       setError(err instanceof Error ? err.message : 'Could not delete custom exercise.')
     } finally {
+      setPendingDeleteExercise(null)
       setDeletingExercise(false)
     }
   }

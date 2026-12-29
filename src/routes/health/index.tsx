@@ -224,12 +224,12 @@ function HealthDashboardPage() {
         },
       })
       await refreshMetrics()
-      setPendingDeleteMetric(null)
       setSuccessMsg('Entry deleted.')
       setTimeout(() => setSuccessMsg(''), 3000)
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Couldn't delete this entry.")
     } finally {
+      setPendingDeleteMetric(null)
       setLogging(false)
     }
   }
@@ -695,6 +695,7 @@ function HealthDashboardPage() {
                                 type="button"
                                 className="btn btn-danger py-1 px-2 text-[10px]"
                                 disabled={logging}
+                                aria-label={`Delete ${getMetricLabel(activeMetric).toLowerCase()} entry ${Number(m.value).toFixed(1)} ${m.unit}`}
                                 onClick={() => setPendingDeleteMetric(m)}
                               >
                                 Delete

@@ -19,5 +19,6 @@ export interface PersistWorkoutExercisePayload {
 export interface WorkoutExercisesManagerProps {
   session: WorkoutSessionRecord
   saving?: boolean
+  headingLevel?: 'h2' | 'h3' | 'h4'
   onSaveExercises: (exercises: PersistWorkoutExercisePayload[]) => Promise<void>
 }

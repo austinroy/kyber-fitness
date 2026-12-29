@@ -88,10 +88,10 @@ function WorkoutsPage() {
         )
         return next
       })
-      setPendingDeleteSession(null)
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to delete workout session.')
     } finally {
+      setPendingDeleteSession(null)
       setDeletingId(null)
     }
   }
@@ -257,6 +257,7 @@ function WorkoutsPage() {
                       type="button"
                       disabled={deletingId === sess.id}
                       onClick={(event) => handleRequestDeleteSession(sess, event)}
+                      aria-label={`Delete ${sess.title}`}
                       className="btn btn-danger justify-center text-[10px] py-1.5 px-2.5"
                     >
                       {deletingId === sess.id ? '...' : 'Delete'}
@@ -311,16 +312,21 @@ function WorkoutsPage() {
                         search={{ sessionId: selectedSession.id }}
                         className="btn btn-secondary text-xs py-1 px-3"
                       >
-                        <span className="material-symbols-outlined text-xs mr-1">edit</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-xs mr-1">
+                          edit
+                        </span>
                         Edit Workout
                       </Link>
                       <button
                         type="button"
                         disabled={deletingId === selectedSession.id}
                         onClick={() => handleRequestDeleteSession(selectedSession)}
+                        aria-label={`Delete ${selectedSession.title}`}
                         className="btn btn-danger text-xs py-1 px-3"
                       >
-                        <span className="material-symbols-outlined text-xs mr-1">delete</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-xs mr-1">
+                          delete
+                        </span>
                         {deletingId === selectedSession.id ? 'Deleting...' : 'Delete'}
                       </button>
                     </div>
@@ -351,6 +357,7 @@ function WorkoutsPage() {
                   <WorkoutExercisesManager
                     session={selectedSession}
                     saving={savingExercises}
+                    headingLevel="h4"
                     onSaveExercises={handleSaveSelectedSessionExercises}
                   />
                 </div>

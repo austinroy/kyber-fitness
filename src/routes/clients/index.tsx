@@ -264,12 +264,12 @@ function TrainerClientsPage() {
       await deleteCoachingNote({ data: { clientId: selectedClientId, noteId: note.id } })
       await refreshCoachingNotes()
       if (noteId === note.id) resetNoteForm()
-      setPendingDeleteNote(null)
       setNoteStatus('Coaching note deleted.')
       setTimeout(() => setNoteStatus(''), 3000)
     } catch (err) {
       setNoteStatus(err instanceof Error ? err.message : 'Unable to delete coaching note.')
     } finally {
+      setPendingDeleteNote(null)
       setSavingNote(false)
     }
   }
@@ -953,6 +953,7 @@ function TrainerClientsPage() {
                                   type="button"
                                   className="btn btn-danger py-1 px-3 text-[10px]"
                                   disabled={savingNote}
+                                  aria-label={`Delete ${note.title}`}
                                   onClick={() => setPendingDeleteNote(note)}
                                 >
                                   Delete

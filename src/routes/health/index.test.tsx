@@ -206,7 +206,7 @@ describe('Health metrics feature', () => {
     render(<HealthDashboardPage />)
 
     await screen.findByText('Morning weigh-in')
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: /Delete body weight entry/i }))
 
     expect(screen.getByRole('alertdialog')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Delete Entry' }))

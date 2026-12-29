@@ -92,11 +92,11 @@ function ProgramsDashboardPage() {
     try {
       await deleteWorkoutProgram({ data: { programId: pendingDeleteProgram.id } })
       setPrograms((prev) => prev.filter((p) => p.id !== pendingDeleteProgram.id))
-      setPendingDeleteProgram(null)
     } catch (err) {
       console.error(err)
       setError('Could not delete program. Please try again.')
     } finally {
+      setPendingDeleteProgram(null)
       setDeletingProgram(false)
     }
   }

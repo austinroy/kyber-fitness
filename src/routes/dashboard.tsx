@@ -49,17 +49,20 @@ function DashboardPage() {
   const [pendingDeleteSession, setPendingDeleteSession] = useState<WorkoutSessionRecord | null>(
     null,
   )
+  const [deleteError, setDeleteError] = useState('')
 
   const handleConfirmDeleteWorkout = async () => {
     if (!pendingDeleteSession) return
     const sessionId = pendingDeleteSession.id
     setDeletingSessionId(sessionId)
+    setDeleteError('')
     try {
       await deleteWorkoutSession({ data: { sessionId } })
       setWorkouts((prev) => prev.filter((item) => item.id !== sessionId))
       setPendingDeleteSession(null)
     } catch (err) {
       console.error(err)
+      setDeleteError('Unable to delete workout session. Please try again.')
     } finally {
       setDeletingSessionId(null)
     }
@@ -490,7 +493,11 @@ function DashboardPage() {
                       <button
                         type="button"
                         disabled={deletingSessionId === sess.id}
-                        onClick={() => setPendingDeleteSession(sess)}
+                        onClick={() => {
+                          setDeleteError('')
+                          setPendingDeleteSession(sess)
+                        }}
+                        aria-label={`Delete ${sess.title}`}
                         className="btn btn-danger py-1 px-3 text-xs flex-1 sm:flex-initial"
                       >
                         {deletingSessionId === sess.id ? '...' : 'Delete'}
@@ -745,8 +752,12 @@ function DashboardPage() {
         }
         confirmLabel="Delete Workout"
         loading={Boolean(deletingSessionId)}
+        error={deleteError}
         onConfirm={handleConfirmDeleteWorkout}
-        onCancel={() => setPendingDeleteSession(null)}
+        onCancel={() => {
+          setDeleteError('')
+          setPendingDeleteSession(null)
+        }}
       />
     </div>
   )
